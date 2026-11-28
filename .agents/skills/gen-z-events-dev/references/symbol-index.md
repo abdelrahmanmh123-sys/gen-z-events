@@ -10,7 +10,7 @@ isValidId:L13, incoming:L17, existing:L21, isSignedIn:L25, isVerified:L29, email
 
 | File | Lines | Exports (`Symbol:Line`) |
 | :--- | ---: | :--- |
-| `src/App.tsx` | 890 | App:L70 |
+| `src/App.tsx` | 894 | App:L71 |
 | `src/components/admin/AdminAuditLog.tsx` | 411 | AdminAuditLog:L60 |
 | `src/components/admin/AdminCheckin.tsx` | 931 | AdminCheckin:L58 |
 | `src/components/admin/AdminCheckinRoster.tsx` | 294 | RosterFilter:L12, AdminCheckinRoster:L37 |
@@ -33,16 +33,17 @@ isValidId:L13, incoming:L17, existing:L21, isSignedIn:L25, isVerified:L29, email
 | `src/components/BrandLogo.tsx` | 35 | BrandLogo:L15 |
 | `src/components/ConcertCard.tsx` | 207 | ConcertCard:L45 |
 | `src/components/ErrorBoundary.tsx` | 66 | ErrorBoundary:L10 |
-| `src/components/Header.tsx` | 216 | Header:L18 |
+| `src/components/Header.tsx` | 217 | Header:L18 |
 | `src/components/HeroSection.tsx` | 195 | HeroSection:L16 |
 | `src/components/PassTiersSection.tsx` | 85 | PassTiersSection:L12 |
 | `src/components/TicketsModal.tsx` | 706 | TicketsModal:L54 |
 | `src/components/TicketVisualCard.tsx` | 138 | TicketVisualCard:L14 |
-| `src/data/defaults.ts` | 91 | PRIMARY_ADMIN_EMAIL:L3, HERO_IMAGE_PATH:L4, BRAND_LOGO_PATH:L5, DEFAULT_TIER_COLORS:L7, TIER_COLOR_SWATCHES:L14, TICKET_TIERS:L25, PAYMENT_PHONE_NUMBER:L72, PAYMENT_WHATSAPP_NUMBER:L73, PAYMENT_WHATSAPP_DISPLAY:L74, PAYMENT_METHODS:L76 |
+| `src/components/VenueMapSection.tsx` | 314 | VenueMapSection:L25 |
+| `src/data/defaults.ts` | 92 | PRIMARY_ADMIN_EMAIL:L3, HERO_IMAGE_PATH:L4, VENUE_MAP_IMAGE_PATH:L5, BRAND_LOGO_PATH:L6, DEFAULT_TIER_COLORS:L8, TIER_COLOR_SWATCHES:L15, TICKET_TIERS:L26, PAYMENT_PHONE_NUMBER:L73, PAYMENT_WHATSAPP_NUMBER:L74, PAYMENT_WHATSAPP_DISPLAY:L75, PAYMENT_METHODS:L77 |
 | `src/firebase.ts` | 144 | re-export {formatFriendlyFirebaseError}:L20, db:L59, auth:L60, googleProvider:L61, OperationType:L64, FirestoreErrorInfo:L73, logFirestoreError:L114, handleFirestoreError:L123, ensureFreshVerifiedToken:L137 |
-| `src/i18n/ar.ts` | 559 | arTranslations:L3 |
+| `src/i18n/ar.ts` | 593 | arTranslations:L3 |
 | `src/i18n/catalogCopy.ts` | 330 | Language:L11, TextDirection:L12, LANGUAGE_STORAGE_KEY:L14, resolveInitialLanguage:L16, getDirection:L20, formatCurrencyEgp:L24, TIER_COPY:L29, getTierCopy:L95, PAYMENT_COPY:L99, buildPaymentMethodCopy:L133, buildFooterSubtitle:L166, TICKET_ENTRY_TERMS:L178, getPaymentMethodLabel:L244, getGenreLabel:L261, getAdminRoleLabel:L266, AUDIT_ACTION_LABELS:L271, getAuditActionLabel:L312, SWATCH_NAME_AR:L316, getSwatchName:L327 |
-| `src/i18n/en.ts` | 560 | enTranslations:L3 |
+| `src/i18n/en.ts` | 594 | enTranslations:L3 |
 | `src/i18n/LanguageContext.tsx` | 79 | LanguageProvider:L31, useLanguage:L73 |
 | `src/i18n/messages.ts` | 147 | formatPromoTiersSummary:L104, localizeKnownMessage:L115 |
 | `src/i18n/translations.ts` | 15 | re-export ./catalogCopy:L4, re-export ./messages:L5, re-export {enTranslations}:L6, re-export {arTranslations}:L7, translations:L9, TranslationKey:L14, TranslationDict:L15 |
@@ -76,11 +77,11 @@ isValidId:L13, incoming:L17, existing:L21, isSignedIn:L25, isVerified:L29, email
 | Test File | Lines |
 | :--- | ---: |
 | `firestore.rules.test.ts` | 236 |
-| `src/i18n/translations.test.ts` | 221 |
+| `src/i18n/translations.test.ts` | 231 |
 | `src/utils/auditLog.test.ts` | 188 |
 | `src/utils/bookingLogic.test.ts` | 1408 |
 | `src/utils/browserCompat.test.ts` | 71 |
-| `src/utils/codebaseInvariants.test.ts` | 210 |
+| `src/utils/codebaseInvariants.test.ts` | 225 |
 | `src/utils/gateScanLogic.test.ts` | 412 |
 | `src/utils/googleFormsMapper.test.ts` | 253 |
 | `src/utils/shareConcert.test.ts` | 130 |

@@ -2,6 +2,7 @@ import type { PaymentMethodMeta, TierColors, TierMeta } from '../types';
 
 export const PRIMARY_ADMIN_EMAIL = 'weentamalak@gmail.com';
 export const HERO_IMAGE_PATH = '/assets/hero-qena.jpg';
+export const VENUE_MAP_IMAGE_PATH = '/assets/venue-map-qena-v1.jpg';
 export const BRAND_LOGO_PATH = '/assets/aistudio/IMG-20261121-WA0042_bdfb946a.jpg';
 
 export const DEFAULT_TIER_COLORS: TierColors = {

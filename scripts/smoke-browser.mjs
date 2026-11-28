@@ -53,6 +53,37 @@ async function runSmoke() {
     assert.equal(desktopState.lang, 'en', 'Default language should be EN');
     assert.ok(desktopState.overflowX <= 1, `Desktop horizontal overflow detected: ${desktopState.overflowX}px`);
 
+    // 1b. Verify Venue Map section sits above Pass Tiers, loads image, and lightbox toggles cleanly
+    const venueSection = page.locator('#venue-map');
+    await venueSection.scrollIntoViewIfNeeded();
+    const sectionOrder = await page.evaluate(() => {
+      const venueEl = document.getElementById('venue-map');
+      const passesEl = document.getElementById('passes');
+      return {
+        hasBoth: Boolean(venueEl && passesEl),
+        venueAbovePasses: Boolean(
+          venueEl &&
+            passesEl &&
+            venueEl.getBoundingClientRect().top < passesEl.getBoundingClientRect().top,
+        ),
+      };
+    });
+    assert.ok(
+      sectionOrder.hasBoth && sectionOrder.venueAbovePasses,
+      `Expected #venue-map above #passes, got ${JSON.stringify(sectionOrder)}`,
+    );
+
+    await page.waitForFunction(() => {
+      const img = document.querySelector('#venue-map img');
+      return Boolean(img && img.complete && img.naturalWidth >= 512);
+    }, { timeout: 10000 });
+
+    await page.locator('#venue-map button').first().click();
+    const lightbox = page.locator('[role="dialog"]');
+    await lightbox.waitFor({ state: 'visible', timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await lightbox.waitFor({ state: 'hidden', timeout: 5000 });
+
     // 2. Mobile 375px English check
     await page.setViewportSize({ width: 375, height: 812 });
     const mobileEnOverflow = await page.evaluate(

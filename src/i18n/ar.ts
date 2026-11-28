@@ -9,6 +9,7 @@ export const arTranslations = {
 
     // Header
     navLineup: 'الحفلات',
+    navVenueMap: 'مخطط الحفل',
     navPasses: 'فئات التذاكر',
     staffPortal: 'لوحة الإدارة',
     openStaffPortal: 'فتح لوحة الإدارة',
@@ -65,6 +66,39 @@ export const arTranslations = {
     shareLabel: 'مشاركة',
     shareCopiedLabel: 'تم النسخ',
     shareEventAria: 'مشاركة الحفل',
+
+    // Venue Map & Entrances Section
+    venueMapKicker: 'مخطط الاستاد والمداخل',
+    venueMapTitle: 'مخطط الحفل وبوابات الدخول',
+    venueMapSubtitle:
+      'تعرّف على موقع كل فئة تذكرة في أرضية استاد قنا الرياضي وبوابة الدخول المخصصة قبل الحفل.',
+    venueMapImgAlt:
+      'مخطط حفل استاد قنا الرياضي يوضح المسرح وفئات لاونج وفان بيت وجولد وسيلفر ومداخل الولاد والبنات المنفصلة',
+    venueMapTapToZoom: 'اضغط للتكبير',
+    venueMapExpandAria: 'تكبير مخطط الحفل بملء الشاشة',
+    venueMapLightboxTitle: 'استاد قنا الرياضي — مخطط الحفل والمداخل',
+    venueMapCloseAria: 'إغلاق معاينة مخطط الحفل',
+    venueMapZoomIn: 'تكبير',
+    venueMapZoomReset: 'إعادة الضبط',
+    venueMapDownload: 'حفظ الخريطة',
+    venueEntrancesHeading: 'بوابات الدخول والخروج',
+    venueGateEntryExitBadge: 'دخول + خروج',
+    venueBoysGateTitle: 'مدخل الولاد',
+    venueBoysGateLocation: 'تحت كوبري المحطة — أمام بنزينة مصطفى محمود',
+    venueGirlsGateTitle: 'مدخل البنات',
+    venueGirlsGateLocation: 'البوابة الفرعية بجوار الجوازات',
+    venueZonesHeading: 'أماكن حاملي التذاكر',
+    venueZonesSub: 'جميع الفئات على أرضية الملعب — مفصولة إلى منطقة ولاد (يسار) ومنطقة بنات (يمين).',
+    venueZoneLoungePos: 'منطقة خاصة بجوار المسرح (يمين وشمال) · ٢ كرسي + ترابيزة',
+    venueZoneFanPitPos: 'أول صف في أرضية الملعب قدام المسرح مباشرة',
+    venueZoneGoldPos: 'المنطقة الوسطى في أرضية الملعب خلف الفان بيت',
+    venueZoneSilverPos: 'أرضية الملعب برؤية واضحة للمسرح',
+    venueCompareTiersLink: 'قارن فئات التذاكر',
+    venueNotesHeading: 'ملاحظات هامة',
+    venueNoteSameGate: 'الدخول والخروج من نفس البوابة المخصصة لكل منطقة.',
+    venueNoteBarrier: 'فصل كامل بين منطقتي الولاد والبنات بحاجز أمني.',
+    venueNotePitchOnly: 'الحفلة على أرضية الملعب، والمدرجات غير مستخدمة.',
+    venueNoteSafety: 'تواجد فرق الإسعاف والأمن والتنظيم بمحيط أرضية الملعب.',
 
     // Pass Tiers Section
     transparentAccess: 'فئات دخول واضحة',

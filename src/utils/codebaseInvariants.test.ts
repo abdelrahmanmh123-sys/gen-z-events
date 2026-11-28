@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { localizeKnownMessage } from '../i18n/translations.ts';
+import { BRAND_LOGO_PATH, HERO_IMAGE_PATH, VENUE_MAP_IMAGE_PATH } from '../data/defaults.ts';
 
 const REPO_ROOT = process.cwd();
 const SRC_ROOT = path.join(REPO_ROOT, 'src');
@@ -75,6 +76,7 @@ describe('Codebase Structural, RBAC, RTL, Z-Index & i18n Invariants', () => {
       'utf8',
     );
     const ticketsSrc = fs.readFileSync(path.join(SRC_ROOT, 'components', 'TicketsModal.tsx'), 'utf8');
+    const venueMapSrc = fs.readFileSync(path.join(SRC_ROOT, 'components', 'VenueMapSection.tsx'), 'utf8');
 
     const extractMaxZ = (src: string, pattern: RegExp): number => {
       const nums = Array.from(src.matchAll(pattern)).map((m) => Number(m[1]));
@@ -88,6 +90,7 @@ describe('Codebase Structural, RBAC, RTL, Z-Index & i18n Invariants', () => {
 
     const quickSearchZ = extractMaxZ(quickSearchSrc, /z-\[(\d+)\]/g);
     const lightboxZ = extractMaxZ(ticketsSrc, /z-\[(\d+)\]/g);
+    const venueMapLightboxZ = extractMaxZ(venueMapSrc, /z-\[(\d+)\]/g);
     const skipLinkZ = extractMaxZ(appSrc, /focus:z-\[(\d+)\]/g);
 
     for (const tz of toastZMatches) {
@@ -98,6 +101,10 @@ describe('Codebase Structural, RBAC, RTL, Z-Index & i18n Invariants', () => {
       assert.ok(
         tz > lightboxZ,
         `Toast z-[${tz}] must exceed TicketsModal lightbox z-[${lightboxZ}]`,
+      );
+      assert.ok(
+        tz > venueMapLightboxZ,
+        `Toast z-[${tz}] must exceed VenueMapSection lightbox z-[${venueMapLightboxZ}]`,
       );
       assert.ok(
         skipLinkZ > tz,
@@ -228,6 +235,15 @@ describe('Codebase Structural, RBAC, RTL, Z-Index & i18n Invariants', () => {
         new RegExp(`match\\s+/${col}/\\{[a-zA-Z0-9_]+\\}`).test(rulesSrc),
         `Missing collection rule block in firestore.rules for /${col}`,
       );
+    }
+  });
+
+  it('keeps static storefront image assets present in public/ matching defaults.ts paths', () => {
+    for (const assetUrl of [HERO_IMAGE_PATH, VENUE_MAP_IMAGE_PATH, BRAND_LOGO_PATH]) {
+      assert.ok(assetUrl.startsWith('/assets/'), `Expected /assets/ prefix for ${assetUrl}`);
+      const diskPath = path.join(REPO_ROOT, 'public', assetUrl.replace(/^\//, ''));
+      assert.equal(fs.existsSync(diskPath), true, `Missing static asset on disk: ${diskPath}`);
+      assert.ok(fs.statSync(diskPath).size > 1024, `Static asset appears empty or corrupted: ${diskPath}`);
     }
   });
 });

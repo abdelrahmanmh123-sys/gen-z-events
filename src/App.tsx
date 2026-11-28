@@ -15,6 +15,7 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { PassTiersSection } from './components/PassTiersSection';
 import { TicketsModal } from './components/TicketsModal';
+import { VenueMapSection } from './components/VenueMapSection';
 
 const LazyAdminWorkspace = lazy(() =>
   import('./components/admin/AdminWorkspace').then((mod) => ({ default: mod.AdminWorkspace })),
@@ -788,7 +789,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 3: Pass Tier Guide */}
+        {/* Section 3: Venue Map & Entrances */}
+        <VenueMapSection concerts={concerts} />
+
+        {/* Section 4: Pass Tier Guide */}
         <PassTiersSection concerts={concerts} />
       </main>
 

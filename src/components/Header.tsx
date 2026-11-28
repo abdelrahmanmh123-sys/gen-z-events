@@ -31,6 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const navLinks = [
     { href: '#lineup', label: t.navLineup },
+    { href: '#venue-map', label: t.navVenueMap },
     { href: '#passes', label: t.navPasses },
   ];
 

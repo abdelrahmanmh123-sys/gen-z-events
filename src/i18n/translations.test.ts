@@ -249,3 +249,14 @@ test('localizeKnownMessage translates Firestore transaction/network errors and E
     assert.ok(/[\u0600-\u06FF]/.test(arMsg), `Expected Arabic script for: ${enMsg}`);
   }
 });
+
+test('Venue Map & Entrances section copy covers Boys/Girls gates, zones, and nav label in EN and AR', () => {
+  assert.equal(translations.en.navVenueMap, 'Venue Map');
+  assert.equal(translations.ar.navVenueMap, 'مخطط الحفل');
+  assert.ok(translations.en.venueBoysGateLocation.includes('El-Mahatta Bridge'));
+  assert.ok(translations.ar.venueBoysGateLocation.includes('تحت كوبري المحطة'));
+  assert.ok(translations.en.venueGirlsGateLocation.includes('Passports Office'));
+  assert.ok(translations.ar.venueGirlsGateLocation.includes('بجوار الجوازات'));
+  assert.ok(translations.en.venueNoteBarrier.toLowerCase().includes('security barrier'));
+  assert.ok(translations.ar.venueNoteBarrier.includes('بحاجز أمني'));
+});

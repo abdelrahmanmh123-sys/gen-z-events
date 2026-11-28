@@ -9,6 +9,7 @@ export const enTranslations = {
 
     // Header
     navLineup: 'Lineup',
+    navVenueMap: 'Venue Map',
     navPasses: 'Pass Tiers',
     staffPortal: 'Staff Portal',
     openStaffPortal: 'Open Staff Portal',
@@ -65,6 +66,39 @@ export const enTranslations = {
     shareLabel: 'Share',
     shareCopiedLabel: 'Copied',
     shareEventAria: 'Share event',
+
+    // Venue Map & Entrances Section
+    venueMapKicker: 'Stadium Layout & Gates',
+    venueMapTitle: 'Venue Map & Entrances',
+    venueMapSubtitle:
+      'See where each pass tier is positioned on the Qena Sports Stadium pitch and locate your designated gate before showtime.',
+    venueMapImgAlt:
+      'Qena Sports Stadium concert layout showing stage, Lounge, Fan Pit, Gold, and Silver zones plus separate Boys and Girls entrances',
+    venueMapTapToZoom: 'Tap to zoom',
+    venueMapExpandAria: 'Expand full-screen venue map',
+    venueMapLightboxTitle: 'Qena Sports Stadium — Venue Map & Entrances',
+    venueMapCloseAria: 'Close venue map preview',
+    venueMapZoomIn: 'Zoom In',
+    venueMapZoomReset: 'Reset Zoom',
+    venueMapDownload: 'Save Map',
+    venueEntrancesHeading: 'Designated Entrances',
+    venueGateEntryExitBadge: 'Entry & Exit',
+    venueBoysGateTitle: 'Boys Gate',
+    venueBoysGateLocation: 'Under El-Mahatta Bridge — in front of Mostafa Mahmoud Gas Station',
+    venueGirlsGateTitle: 'Girls Gate',
+    venueGirlsGateLocation: 'Side Gate next to the Passports Office',
+    venueZonesHeading: 'Where Ticket Holders Stand',
+    venueZonesSub: 'All tiers are on the stadium pitch — separated into Boys (left) and Girls (right) zones.',
+    venueZoneLoungePos: 'Private stage sides (right & left) · 2 chairs + 1 table',
+    venueZoneFanPitPos: 'Front pitch directly facing the stage',
+    venueZoneGoldPos: 'Mid-arena pitch behind Fan Pit',
+    venueZoneSilverPos: 'Main arena floor with clear stage sightlines',
+    venueCompareTiersLink: 'Compare Pass Tiers',
+    venueNotesHeading: 'Important Venue Notes',
+    venueNoteSameGate: 'Entry and exit use the same designated gate for each zone.',
+    venueNoteBarrier: 'Complete separation between Boys and Girls zones via a central security barrier.',
+    venueNotePitchOnly: 'Concert takes place on the stadium pitch; upper stands are not used.',
+    venueNoteSafety: 'On-site First Aid and Security & Organization teams are stationed around the pitch.',
 
     // Pass Tiers Section
     transparentAccess: 'Transparent Access',
