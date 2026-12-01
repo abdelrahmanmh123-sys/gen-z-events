@@ -15,6 +15,7 @@ import { formatArabicCount, getTierCopy } from '../../i18n/translations';
 
 interface AdminCheckinVerdictCardProps {
   scanResult: GateScanVerdict;
+  liveSynced?: boolean;
   canConfirmPayments: boolean;
   canUndoPayments: boolean;
   busyCode: string | null;
@@ -29,6 +30,7 @@ interface AdminCheckinVerdictCardProps {
 
 export const AdminCheckinVerdictCard: React.FC<AdminCheckinVerdictCardProps> = ({
   scanResult,
+  liveSynced = false,
   canConfirmPayments,
   canUndoPayments,
   busyCode,
@@ -167,6 +169,13 @@ export const AdminCheckinVerdictCard: React.FC<AdminCheckinVerdictCardProps> = (
       {/* Detailed Reason Explanation */}
       <p className="text-xs sm:text-sm leading-relaxed text-white/90">{scanResult.reason}</p>
 
+      {liveSynced && (
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-500/20 border border-sky-300/35 text-[11px] font-semibold text-sky-100">
+          <span className="w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse" />
+          {t.verdictLiveSynced}
+        </div>
+      )}
+
       {/* Ticket / Scanned Code Metadata Box */}
       {scanResult.booking ? (
         <div className="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-white/15 text-xs">
@@ -201,13 +210,14 @@ export const AdminCheckinVerdictCard: React.FC<AdminCheckinVerdictCardProps> = (
       {/* Action Row */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {canConfirmPayments &&
+          scanResult.status !== 'invalid_wrong_concert' &&
           scanResult.booking &&
           scanResult.booking.paymentStatus === 'Pending' && (
             <button
               type="button"
               disabled={busyCode === scanResult.booking.bookingCode}
               onClick={() => onQuickApprove(scanResult.booking!)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-[#04140D] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-xs font-bold text-[#04140D] transition-colors"
             >
               <CheckCircle2 className="w-4 h-4" />
               {t.confirmPayAndApprove}
@@ -218,8 +228,9 @@ export const AdminCheckinVerdictCard: React.FC<AdminCheckinVerdictCardProps> = (
           (scanResult.remainingEntries ?? 0) > 0 && (
             <button
               type="button"
+              disabled={busyCode === scanResult.booking.bookingCode}
               onClick={() => onAdmitNext(scanResult.booking!.bookingCode)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-[#04140D] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-xs font-bold text-[#04140D] transition-colors"
             >
               <CheckCircle2 className="w-4 h-4" />
               {t.admitNextBtn}{' '}

@@ -345,6 +345,10 @@ export const enTranslations = {
     pointCameraHint: 'Point camera at fan QR pass…',
     cameraIdleHint: 'Camera scanner idle. Tap Open Camera Scanner or upload a PNG pass.',
     cameraLiveBadge: 'LIVE SCANNER ACTIVE',
+    cameraHoldBadge: 'QR HELD — LOWER PHONE OR TAP SCAN NEXT',
+    gateEventScopeLabel: 'Gate Event',
+    gateAllEvents: 'All Events',
+    verdictLiveSynced: 'Live booking status updated from another device.',
     scanNextBtn: 'Scan Next',
     scannedCodeLabel: 'Scanned QR',
     snapQrCamera: 'Snap QR with Camera',
@@ -378,6 +382,9 @@ export const enTranslations = {
     partialEnteredLabel: 'Partially Entered',
     sureBtn: 'Sure?',
     cancelDeleteAria: 'Cancel delete',
+    rosterShowingPrefix: 'Showing',
+    rosterOfWord: 'of',
+    showMoreRosterBtn: 'Show 50 More',
 
     // Admin Offline Tickets
     offlineTitle: 'Offline Tickets · Google Form & Excel Sync',

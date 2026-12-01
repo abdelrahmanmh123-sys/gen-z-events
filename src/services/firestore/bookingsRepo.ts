@@ -211,7 +211,8 @@ export async function adminScanCheckIn(
 
     if (scannedBooking) {
       const scanned = scannedBooking as Booking;
-      await recordAuditLog({
+      // Fire non-blocking so gate verdict chimes & next-fan scanning never wait on a second round-trip
+      void recordAuditLog({
         action: 'checkin',
         actor: resolveActor(actor, approverName, 'Super Admin'),
         targetType: 'booking',
@@ -278,7 +279,7 @@ export async function adminDecrementCheckIn(
 
     if (revertedBooking) {
       const target = revertedBooking as Booking;
-      await recordAuditLog({
+      void recordAuditLog({
         action: 'checkin_undone',
         actor: resolveActor(actor, approverName, 'Super Admin'),
         targetType: 'booking',
@@ -333,7 +334,20 @@ export async function adminConfirmAndCheckIn(
       const freshConcertSnap = await tx.get(concertRef);
       const total = Math.max(1, Math.floor(freshBooking.quantity || 1));
       const currentCount = getBookingCheckedInCount(freshBooking);
-      const nextCount = Math.min(total, currentCount + 1);
+
+      if (currentCount >= total) {
+        throw new Error(
+          `ALREADY_CHECKED_IN|${currentCount}|${total}|${freshBooking.checkedInAt || ''}|${freshBooking.approvedBy || ''}`,
+        );
+      }
+
+      if (freshBooking.paymentStatus === 'Paid') {
+        throw new Error(
+          `ALREADY_CONFIRMED_PAID|${currentCount}|${total}|${freshBooking.approvedBy || ''}`,
+        );
+      }
+
+      const nextCount = currentCount + 1;
       const isNowFull = nextCount >= total;
       const nextAt = timeStamp;
 
@@ -347,7 +361,7 @@ export async function adminConfirmAndCheckIn(
         updatedAt: serverTimestamp(),
       });
 
-      if (freshBooking.paymentStatus !== 'Paid' && freshConcertSnap.exists()) {
+      if (freshConcertSnap.exists()) {
         const freshConcert = freshConcertSnap.data() as Concert;
         tx.update(concertRef, {
           seatsLeft: Math.max(0, freshConcert.seatsLeft - freshBooking.quantity),
@@ -366,7 +380,7 @@ export async function adminConfirmAndCheckIn(
 
     if (approvedBooking) {
       const approved = approvedBooking as Booking;
-      await recordAuditLog({
+      void recordAuditLog({
         action: 'payment_confirmed_checkin',
         actor: resolveActor(actor, approverName, 'Super Admin'),
         targetType: 'booking',
@@ -381,6 +395,13 @@ export async function adminConfirmAndCheckIn(
     }
     return result;
   } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message.startsWith('ALREADY_CHECKED_IN|') ||
+        error.message.startsWith('ALREADY_CONFIRMED_PAID|'))
+    ) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.UPDATE, `bookings/${booking.bookingCode}`);
   }
 }

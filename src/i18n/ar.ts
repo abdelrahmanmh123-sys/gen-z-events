@@ -344,6 +344,10 @@ export const arTranslations = {
     pointCameraHint: 'وجّه الكاميرا على كود الـ QR بتاع التذكرة…',
     cameraIdleHint: 'الكاميرا واقفة دلوقتي. دوس «شغّل الكاميرا» أو ارفع صورة التذكرة PNG.',
     cameraLiveBadge: 'الكاميرا شغالة لايف',
+    cameraHoldBadge: 'الكود متثبت — ابعد الموبايل أو دوس التذكرة الجاية',
+    gateEventScopeLabel: 'حفلة البوابة',
+    gateAllEvents: 'كل الحفلات',
+    verdictLiveSynced: 'حالة التذكرة اتحدثت لايف من جهاز تاني.',
     scanNextBtn: 'اسكان التذكرة الجاية',
     scannedCodeLabel: 'الكود الممسوح',
     snapQrCamera: 'صوّر الـ QR بالكاميرا',
@@ -377,6 +381,9 @@ export const arTranslations = {
     partialEnteredLabel: 'دخول جزئي',
     sureBtn: 'متأكد؟',
     cancelDeleteAria: 'إلغاء الحذف',
+    rosterShowingPrefix: 'ظاهر',
+    rosterOfWord: 'من',
+    showMoreRosterBtn: 'اعرض 50 كمان',
 
     // Admin Offline Tickets
     offlineTitle: 'التذاكر الأوفلاين · مزامنة Google Form وإكسل',

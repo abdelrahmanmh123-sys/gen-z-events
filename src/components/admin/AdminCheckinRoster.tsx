@@ -13,6 +13,7 @@ export type RosterFilter = 'all' | 'unpaid' | 'pending' | 'checked' | 'offline';
 
 interface AdminCheckinRosterProps {
   filteredRoster: Booking[];
+  totalRosterCount: number;
   rosterSearch: string;
   rosterFilter: RosterFilter;
   canConfirmPayments: boolean;
@@ -24,6 +25,7 @@ interface AdminCheckinRosterProps {
   confirmUndoPayCode: string | null;
   onRosterSearchChange: (val: string) => void;
   onRosterFilterChange: (filter: RosterFilter) => void;
+  onLoadMoreRoster: () => void;
   onConfirmPay: (b: Booking) => void;
   onAdvanceOrUndo: (b: Booking, direction: 'admit' | 'undo') => void;
   onRequestUndoPay: (bookingCode: string) => void;
@@ -34,8 +36,9 @@ interface AdminCheckinRosterProps {
   onConfirmDelete: (b: Booking) => void;
 }
 
-export const AdminCheckinRoster: React.FC<AdminCheckinRosterProps> = ({
+export const AdminCheckinRoster: React.FC<AdminCheckinRosterProps> = React.memo(({
   filteredRoster,
+  totalRosterCount,
   rosterSearch,
   rosterFilter,
   canConfirmPayments,
@@ -47,6 +50,7 @@ export const AdminCheckinRoster: React.FC<AdminCheckinRosterProps> = ({
   confirmUndoPayCode,
   onRosterSearchChange,
   onRosterFilterChange,
+  onLoadMoreRoster,
   onConfirmPay,
   onAdvanceOrUndo,
   onRequestUndoPay,
@@ -289,6 +293,27 @@ export const AdminCheckinRoster: React.FC<AdminCheckinRosterProps> = ({
           </tbody>
         </table>
       </div>
+      {totalRosterCount > filteredRoster.length && (
+        <div className="px-4 py-3 border-t border-white/10 bg-[#0B0D12] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span>
+            {t.rosterShowingPrefix}{' '}
+            <span className="font-mono-num font-semibold text-white" dir="ltr">
+              {filteredRoster.length.toLocaleString('en-US')}
+            </span>{' '}
+            {t.rosterOfWord}{' '}
+            <span className="font-mono-num font-semibold text-white" dir="ltr">
+              {totalRosterCount.toLocaleString('en-US')}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={onLoadMoreRoster}
+            className="px-3.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-white transition-colors"
+          >
+            {t.showMoreRosterBtn}
+          </button>
+        </div>
+      )}
     </div>
   );
-};
+});

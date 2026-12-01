@@ -9,12 +9,14 @@ import {
   buildUndoPaymentPatch,
   formatCheckInProgress,
   getBookingCheckedInCount,
+  toAsciiDigits,
 } from './bookingLogic';
 
 export type GateScanStatus =
   | 'valid_ready'
   | 'invalid_already_used'
   | 'invalid_unpaid'
+  | 'invalid_wrong_concert'
   | 'invalid_wrong_qr'
   | 'invalid_not_found'
   | 'invalid_unreadable';
@@ -33,16 +35,27 @@ export interface GateScanVerdict {
   remainingEntries?: number;
 }
 
+const INVISIBLE_QR_MARKS_REGEX = /[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g;
 const GENZ_TICKET_CODE_REGEX = /^(GZ|OFF)-[A-Z0-9_-]{3,28}$/i;
+const STRUCTURED_OFFLINE_CODE_REGEX = /^[A-Z][A-Z0-9]{1,9}[-_][A-Z0-9_-]{2,24}$/i;
 
 /**
- * Checks whether a scanned QR payload matches Gen Z Events ticket code format (e.g. GZ-XXXXXX or OFF-XXXX).
- * Foreign QR codes (URLs, Wi-Fi payloads, vCards, other organizers' codes, arbitrary text) return false.
+ * Strips invisible Unicode directional/zero-width marks (common when copying codes from Arabic WhatsApp),
+ * converts Arabic-Indic / Extended Arabic-Indic numerals to ASCII digits, and trims outer whitespace.
+ */
+export function normalizeScannedQrInput(rawCode: string): string {
+  return toAsciiDigits(String(rawCode || '').replace(INVISIBLE_QR_MARKS_REGEX, '')).trim();
+}
+
+/**
+ * Checks whether a scanned QR payload matches Gen Z Events ticket code format (GZ-*, OFF-*, or structured
+ * custom offline sheet IDs like QENA-VIP-004). Foreign QR codes (URLs, Wi-Fi payloads, vCards, plain numbers,
+ * or text with spaces) return false.
  */
 export function isGenZTicketCodeFormat(rawCode: string): boolean {
-  const trimmed = rawCode.trim();
-  if (!trimmed || /\s/.test(trimmed)) return false;
-  return GENZ_TICKET_CODE_REGEX.test(trimmed);
+  const cleaned = normalizeScannedQrInput(rawCode);
+  if (!cleaned || cleaned.length < 5 || cleaned.length > 32 || /\s/.test(cleaned)) return false;
+  return GENZ_TICKET_CODE_REGEX.test(cleaned) || STRUCTURED_OFFLINE_CODE_REGEX.test(cleaned);
 }
 
 /**
@@ -220,23 +233,44 @@ export function buildGateScanSuccessVerdict(
 }
 
 /**
+ * Builds an O(1) uppercase bookingCode -> Booking map for instant gate lookups
+ * across large concert rosters with 8+ simultaneous scanners.
+ */
+export function buildBookingCodeLookupMap(bookings: readonly Booking[]): Map<string, Booking> {
+  const map = new Map<string, Booking>();
+  for (const booking of bookings) {
+    const key = booking.bookingCode.trim().toUpperCase();
+    if (key) map.set(key, booking);
+  }
+  return map;
+}
+
+/**
  * Evaluates a scanned QR or manually entered ticket code against the live bookings roster
  * and produces an unmistakable VALID / INVALID verdict with a clear human-readable reason.
  */
 export function evaluateGateQrScan(
   rawCode: string,
   bookings: Booking[],
-  options: { lang: Language; canConfirmPayments: boolean },
+  options: {
+    lang: Language;
+    canConfirmPayments: boolean;
+    activeConcertId?: string;
+    activeConcertTitle?: string;
+    bookingsByCode?: ReadonlyMap<string, Booking>;
+  },
 ): GateScanVerdict {
   const isAr = options.lang === 'ar';
-  const trimmed = rawCode.trim();
-  const normalized = trimmed.toUpperCase();
-  const preview = formatScannedCodePreview(trimmed);
+  const cleaned = normalizeScannedQrInput(rawCode);
+  const normalized = cleaned.toUpperCase();
+  const preview = formatScannedCodePreview(cleaned || rawCode);
 
-  const found = bookings.find((b) => b.bookingCode.trim().toUpperCase() === normalized);
+  const found = options.bookingsByCode
+    ? options.bookingsByCode.get(normalized)
+    : bookings.find((b) => b.bookingCode.trim().toUpperCase() === normalized);
 
   if (!found) {
-    if (!isGenZTicketCodeFormat(trimmed)) {
+    if (!isGenZTicketCodeFormat(cleaned)) {
       return {
         status: 'invalid_wrong_qr',
         isValid: false,
@@ -269,6 +303,32 @@ export function evaluateGateQrScan(
 
   const total = Math.max(1, Math.floor(found.quantity || 1));
   const currentCount = getBookingCheckedInCount(found);
+
+  if (
+    options.activeConcertId &&
+    options.activeConcertId !== 'all' &&
+    found.concertId !== options.activeConcertId
+  ) {
+    const gateConcertLabel =
+      options.activeConcertTitle || (isAr ? 'الحفلة المختارة على البوابة' : 'the selected gate event');
+    return {
+      status: 'invalid_wrong_concert',
+      isValid: false,
+      tone: 'warn',
+      verdictBadge: isAr ? 'مرفوضة — حفلة مختلفة' : 'WRONG EVENT — DO NOT ADMIT',
+      headline: isAr
+        ? `التذكرة دي لحفلة «${found.concertTitle}»`
+        : `Pass Is for "${found.concertTitle}"`,
+      reason: isAr
+        ? `تذكرة ${found.customerName} (${found.bookingCode}) خاصة بحفلة «${found.concertTitle}» (${found.concertDate}) مش «${gateConcertLabel}». مدخلش وماتخصمتش أي تذكرة.`
+        : `${found.customerName}'s pass (${found.bookingCode}) belongs to "${found.concertTitle}" (${found.concertDate}), not "${gateConcertLabel}". Ticket was NOT consumed.`,
+      scannedCode: found.bookingCode,
+      booking: found,
+      admittedCount: currentCount,
+      totalQuantity: total,
+      remainingEntries: Math.max(0, total - currentCount),
+    };
+  }
 
   if (currentCount >= total) {
     return buildAlreadyUsedVerdict(found, { lang: options.lang });
@@ -458,5 +518,101 @@ export function computeDecodedImageDimensions(
   return {
     width: Math.max(1, Math.round(width * scale)),
     height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+export const CAMERA_DECODE_INTERVAL_MS = 150;
+export const CAMERA_ABSENCE_UNLOCK_MS = 1500;
+
+export interface CameraScanControllerState {
+  lastDecodeAtMs: number;
+  heldCode: string;
+  absentSinceMs: number | null;
+}
+
+export function createCameraScanControllerState(): CameraScanControllerState {
+  return {
+    lastDecodeAtMs: -Infinity,
+    heldCode: '',
+    absentSinceMs: null,
+  };
+}
+
+/**
+ * Throttles live camera jsQR decoding (~150ms interval) and prevents decoding while a
+ * Firestore check-in transaction is in-flight so fast-queue scans are never swallowed.
+ */
+export function shouldDecodeCameraFrame(
+  state: CameraScanControllerState,
+  nowMs: number,
+  isVerifying: boolean,
+  intervalMs = CAMERA_DECODE_INTERVAL_MS,
+): boolean {
+  if (isVerifying) return false;
+  return nowMs - state.lastDecodeAtMs >= intervalMs;
+}
+
+export interface CameraScanStepResult {
+  nextState: CameraScanControllerState;
+  acceptedCode: string | null;
+  unlockedByAbsence: boolean;
+}
+
+/**
+ * Presence-Hold state machine for live gate camera scanning:
+ * - While the same QR stays in view, it will NEVER auto-re-trigger (prevents accidental
+ *   multi-ticket auto-burning and false red alarms on 1x passes).
+ * - A different QR code triggers immediately for fast-moving queues.
+ * - Removing the QR from view continuously for `absenceUnlockMs` (default 1500ms) unlocks
+ *   the hold cleanly without requiring an extra button tap.
+ */
+export function stepCameraScanState(
+  state: CameraScanControllerState,
+  decodedRaw: string | null | undefined,
+  nowMs: number,
+  options: { isVerifying: boolean; absenceUnlockMs?: number } = { isVerifying: false },
+): CameraScanStepResult {
+  if (options.isVerifying) {
+    return { nextState: state, acceptedCode: null, unlockedByAbsence: false };
+  }
+
+  const unlockMs = options.absenceUnlockMs ?? CAMERA_ABSENCE_UNLOCK_MS;
+  const cleaned = decodedRaw ? normalizeScannedQrInput(decodedRaw) : '';
+
+  if (!cleaned) {
+    if (!state.heldCode) {
+      return {
+        nextState: { ...state, lastDecodeAtMs: nowMs, absentSinceMs: null },
+        acceptedCode: null,
+        unlockedByAbsence: false,
+      };
+    }
+    const absentSince = state.absentSinceMs ?? nowMs;
+    if (nowMs - absentSince >= unlockMs) {
+      return {
+        nextState: { lastDecodeAtMs: nowMs, heldCode: '', absentSinceMs: null },
+        acceptedCode: null,
+        unlockedByAbsence: true,
+      };
+    }
+    return {
+      nextState: { ...state, lastDecodeAtMs: nowMs, absentSinceMs: absentSince },
+      acceptedCode: null,
+      unlockedByAbsence: false,
+    };
+  }
+
+  if (state.heldCode && cleaned.toUpperCase() === state.heldCode.toUpperCase()) {
+    return {
+      nextState: { ...state, lastDecodeAtMs: nowMs, absentSinceMs: null },
+      acceptedCode: null,
+      unlockedByAbsence: false,
+    };
+  }
+
+  return {
+    nextState: { lastDecodeAtMs: nowMs, heldCode: cleaned, absentSinceMs: null },
+    acceptedCode: cleaned,
+    unlockedByAbsence: false,
   };
 }

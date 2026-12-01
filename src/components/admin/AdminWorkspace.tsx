@@ -311,6 +311,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
           )}
           {effectiveTab === 'checkin' && permissions.canGateCheckIn && (
             <AdminCheckin
+              concerts={concerts}
               bookings={bookings}
               adminName={adminName}
               adminRole={adminRole}

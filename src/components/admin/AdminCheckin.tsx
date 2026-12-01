@@ -18,7 +18,7 @@ import {
   adminUndoPayment,
 } from '../../services/firestoreService';
 import { formatFriendlyFirebaseError } from '../../firebase';
-import type { AdminRole, Booking } from '../../types';
+import type { AdminRole, Booking, Concert } from '../../types';
 import {
   formatCheckInProgress,
   getBookingCheckedInCount,
@@ -27,14 +27,20 @@ import {
 } from '../../utils/bookingLogic';
 import {
   buildAlreadyUsedVerdict,
+  buildBookingCodeLookupMap,
   buildGateScanSuccessVerdict,
   buildPaymentRevertedVerdict,
   buildUnreadableQrVerdict,
   classifyCameraError,
   computeDecodedImageDimensions,
+  createCameraScanControllerState,
   evaluateGateQrScan,
   getCameraConstraintFallbacks,
+  normalizeScannedQrInput,
+  shouldDecodeCameraFrame,
+  stepCameraScanState,
   type CameraErrorInfo,
+  type CameraScanControllerState,
   type GateScanVerdict,
 } from '../../utils/gateScanLogic';
 import { playGateTone } from '../../utils/passExport';
@@ -43,7 +49,10 @@ import { localizeKnownMessage } from '../../i18n/translations';
 import { AdminCheckinVerdictCard } from './AdminCheckinVerdictCard';
 import { AdminCheckinRoster, type RosterFilter } from './AdminCheckinRoster';
 
+const ROSTER_PAGE_SIZE = 50;
+
 interface AdminCheckinProps {
+  concerts?: Concert[];
   bookings: Booking[];
   adminName: string;
   adminRole: AdminRole;
@@ -56,6 +65,7 @@ interface AdminCheckinProps {
 }
 
 export const AdminCheckin: React.FC<AdminCheckinProps> = ({
+  concerts = [],
   bookings,
   adminName,
   adminRole,
@@ -68,13 +78,17 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
 }) => {
   const actor = useMemo(() => ({ name: adminName, role: adminRole }), [adminName, adminRole]);
   const { lang, isAr, t } = useLanguage();
+  const [selectedConcertId, setSelectedConcertId] = useState<string>('all');
   const [manualCode, setManualCode] = useState('');
   const [scanResult, setScanResult] = useState<GateScanVerdict | null>(null);
+  const [verdictLiveSynced, setVerdictLiveSynced] = useState(false);
+  const [cameraHeldCode, setCameraHeldCode] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<CameraErrorInfo | null>(null);
   const [rosterSearch, setRosterSearch] = useState('');
   const [rosterFilter, setRosterFilter] = useState<RosterFilter>('all');
+  const [visibleRosterLimit, setVisibleRosterLimit] = useState(ROSTER_PAGE_SIZE);
   const [confirmDeleteCode, setConfirmDeleteCode] = useState<string | null>(null);
   const [confirmUndoPayCode, setConfirmUndoPayCode] = useState<string | null>(null);
   const [busyCode, setBusyCode] = useState<string | null>(null);
@@ -83,21 +97,28 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
-  const cooldownTimerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
   const cameraRequestIdRef = useRef(0);
   const verifyingRef = useRef(false);
-  const lastScannedRef = useRef<string>('');
+  const cameraScanStateRef = useRef<CameraScanControllerState>(createCameraScanControllerState());
   const verifyCodeRef = useRef<(code: string, method: string) => Promise<void>>(async () => {});
+
+  const bookingsByCode = useMemo(() => buildBookingCodeLookupMap(bookings), [bookings]);
+
+  const effectiveConcert = useMemo(
+    () =>
+      selectedConcertId !== 'all'
+        ? concerts.find((c) => c.id === selectedConcertId) ?? null
+        : null,
+    [concerts, selectedConcertId],
+  );
+  const effectiveConcertId = effectiveConcert ? effectiveConcert.id : 'all';
 
   const stopCamera = () => {
     cameraRequestIdRef.current += 1;
-    if (cooldownTimerRef.current !== null) {
-      window.clearTimeout(cooldownTimerRef.current);
-      cooldownTimerRef.current = null;
-    }
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
+    cameraScanStateRef.current = createCameraScanControllerState();
     if (videoRef.current) {
       videoRef.current.pause();
       videoRef.current.srcObject = null;
@@ -108,6 +129,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
     }
     if (mountedRef.current) {
       setCameraActive(false);
+      setCameraHeldCode('');
     }
   };
 
@@ -119,24 +141,81 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
     };
   }, []);
 
+  // Keep open verdict synchronized if another gate scanner or back-office admin updates the booking live
+  useEffect(() => {
+    if (!scanResult?.booking) return;
+    const code = scanResult.booking.bookingCode.trim().toUpperCase();
+    const live = bookingsByCode.get(code);
+    if (!live) return;
+    const prevCount = scanResult.admittedCount ?? getBookingCheckedInCount(scanResult.booking);
+    const liveCount = getBookingCheckedInCount(live);
+    const paymentChanged = live.paymentStatus !== scanResult.booking.paymentStatus;
+    const countChanged = liveCount !== prevCount;
+    if (!paymentChanged && !countChanged) return;
+
+    setVerdictLiveSynced(true);
+    const total = Math.max(1, Math.floor(live.quantity || 1));
+
+    if (live.paymentStatus !== 'Paid') {
+      setScanResult(buildPaymentRevertedVerdict(live, lang));
+      return;
+    }
+    if (liveCount >= total && scanResult.status !== 'valid_ready') {
+      setScanResult(buildAlreadyUsedVerdict(live, { lang }));
+      return;
+    }
+    if (scanResult.status === 'invalid_unpaid' && live.paymentStatus === 'Paid') {
+      setScanResult({
+        status: 'valid_ready',
+        isValid: true,
+        tone: 'success',
+        verdictBadge: isAr ? 'اتأكد الدفع — جاهز للدخول' : 'PAYMENT CONFIRMED — READY',
+        headline: `${live.customerName} (${live.bookingCode})`,
+        reason: isAr
+          ? 'دفع التذكرة اتأكد خلاص وتقدر تدخل بيها على البوابة دلوقتي.'
+          : 'Payment has been confirmed and this ticket is now valid for gate entry.',
+        scannedCode: live.bookingCode,
+        booking: live,
+        admittedCount: liveCount,
+        totalQuantity: total,
+        remainingEntries: Math.max(0, total - liveCount),
+      });
+      return;
+    }
+
+    setScanResult((prev) =>
+      prev?.booking?.bookingCode === live.bookingCode
+        ? {
+            ...prev,
+            booking: live,
+            admittedCount: liveCount,
+            totalQuantity: total,
+            remainingEntries: Math.max(0, total - liveCount),
+          }
+        : prev,
+    );
+  }, [bookingsByCode, isAr, lang, scanResult]);
+
   const resetScanForNext = () => {
     setScanResult(null);
+    setVerdictLiveSynced(false);
     setManualCode('');
     setConfirmUndoPayCode(null);
-    lastScannedRef.current = '';
-    if (cooldownTimerRef.current !== null) {
-      window.clearTimeout(cooldownTimerRef.current);
-      cooldownTimerRef.current = null;
-    }
+    cameraScanStateRef.current = createCameraScanControllerState();
+    setCameraHeldCode('');
   };
 
   const verifyCode = async (rawCode: string, method: string) => {
-    const trimmed = rawCode.trim();
-    if (!trimmed || verifyingRef.current) return;
+    const cleaned = normalizeScannedQrInput(rawCode);
+    if (!cleaned || verifyingRef.current) return;
 
-    const evaluation = evaluateGateQrScan(trimmed, bookings, {
+    setVerdictLiveSynced(false);
+    const evaluation = evaluateGateQrScan(cleaned, bookings, {
       lang,
       canConfirmPayments,
+      activeConcertId: effectiveConcertId,
+      activeConcertTitle: effectiveConcert?.title,
+      bookingsByCode,
     });
 
     if (!evaluation.isValid || !evaluation.booking) {
@@ -145,9 +224,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       return;
     }
 
-    const found = bookings.find(
-      (b) => b.bookingCode.trim().toUpperCase() === evaluation.booking!.bookingCode.trim().toUpperCase(),
-    );
+    const found = bookingsByCode.get(evaluation.booking.bookingCode.trim().toUpperCase());
     if (!found) {
       playGateTone('error', soundEnabled);
       setScanResult(evaluation);
@@ -155,6 +232,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
     }
 
     verifyingRef.current = true;
+    setBusyCode(found.bookingCode);
     try {
       const scanRes = await adminScanCheckIn(found, adminName, method, actor);
       playGateTone('success', soundEnabled);
@@ -203,6 +281,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       }
     } finally {
       verifyingRef.current = false;
+      setBusyCode(null);
     }
   };
 
@@ -296,7 +375,12 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         const activeVideo = videoRef.current;
         const canvas = canvasRef.current;
         if (!activeVideo || !canvas || !streamRef.current) return;
+        const nowMs =
+          typeof performance !== 'undefined' && typeof performance.now === 'function'
+            ? performance.now()
+            : Date.now();
         if (
+          shouldDecodeCameraFrame(cameraScanStateRef.current, nowMs, verifyingRef.current) &&
           activeVideo.readyState >= activeVideo.HAVE_CURRENT_DATA &&
           activeVideo.videoWidth > 0 &&
           activeVideo.videoHeight > 0
@@ -306,8 +390,10 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
             activeVideo.videoHeight,
             960,
           );
-          canvas.width = scaled.width;
-          canvas.height = scaled.height;
+          if (canvas.width !== scaled.width || canvas.height !== scaled.height) {
+            canvas.width = scaled.width;
+            canvas.height = scaled.height;
+          }
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
           if (ctx) {
             ctx.drawImage(activeVideo, 0, 0, canvas.width, canvas.height);
@@ -315,17 +401,17 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
             const decoded = jsQR(imgData.data, imgData.width, imgData.height, {
               inversionAttempts: 'attemptBoth',
             });
-            if (decoded?.data && decoded.data !== lastScannedRef.current) {
-              lastScannedRef.current = decoded.data;
-              setManualCode(decoded.data);
-              void verifyCodeRef.current(decoded.data, 'Camera QR');
-              if (cooldownTimerRef.current !== null) {
-                window.clearTimeout(cooldownTimerRef.current);
-              }
-              cooldownTimerRef.current = window.setTimeout(() => {
-                lastScannedRef.current = '';
-                cooldownTimerRef.current = null;
-              }, 2200);
+            const prevHeld = cameraScanStateRef.current.heldCode;
+            const step = stepCameraScanState(cameraScanStateRef.current, decoded?.data, nowMs, {
+              isVerifying: verifyingRef.current,
+            });
+            cameraScanStateRef.current = step.nextState;
+            if (step.nextState.heldCode !== prevHeld && mountedRef.current) {
+              setCameraHeldCode(step.nextState.heldCode);
+            }
+            if (step.acceptedCode) {
+              setManualCode(step.acceptedCode);
+              void verifyCodeRef.current(step.acceptedCode, 'Camera QR');
             }
           }
         }
@@ -357,7 +443,12 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return;
+        if (!ctx) {
+          reportNotFound(
+            isAr ? 'معرفناش نجهز الصورة للفحص.' : 'Could not prepare the selected image for QR decoding.',
+          );
+          return;
+        }
 
         // 1. Try scaled full image first (handles 12MP-50MP Samsung phone photos cleanly & fast)
         const scaled = computeDecodedImageDimensions(img.width, img.height, 1400);
@@ -421,8 +512,17 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         }
 
         if (decoded?.data) {
-          setManualCode(decoded.data);
-          void verifyCode(decoded.data, 'Camera / Photo QR');
+          const cleaned = normalizeScannedQrInput(decoded.data);
+          setManualCode(cleaned);
+          if (verifyingRef.current) {
+            onNotify(
+              isAr
+                ? 'جاري التحقق من تذكرة تانية، جرّب تاني بعد لحظة.'
+                : 'Another scan is still verifying. Please try again in a moment.',
+            );
+            return;
+          }
+          void verifyCodeRef.current(cleaned, 'Camera / Photo QR');
         } else {
           reportNotFound();
         }
@@ -436,6 +536,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
   const filteredRoster = useMemo(() => {
     const q = toAsciiDigits(rosterSearch).trim().toLowerCase();
     return bookings.filter((b) => {
+      if (effectiveConcertId !== 'all' && b.concertId !== effectiveConcertId) return false;
       if (rosterFilter === 'unpaid' && b.paymentStatus !== 'Pending') return false;
       if (rosterFilter === 'pending' && (b.paymentStatus !== 'Paid' || isBookingFullyCheckedIn(b))) {
         return false;
@@ -450,7 +551,12 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       }
       return true;
     });
-  }, [bookings, rosterSearch, rosterFilter]);
+  }, [bookings, effectiveConcertId, rosterSearch, rosterFilter]);
+
+  const visibleRoster = useMemo(
+    () => filteredRoster.slice(0, visibleRosterLimit),
+    [filteredRoster, visibleRosterLimit],
+  );
 
   const handleConfirmPay = async (b: Booking) => {
     if (!canConfirmPayments || busyCode === b.bookingCode) return;
@@ -531,6 +637,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
   const handleQuickApprove = async (b: Booking) => {
     if (!canConfirmPayments || busyCode === b.bookingCode) return;
     setBusyCode(b.bookingCode);
+    setVerdictLiveSynced(false);
     try {
       const scanRes = await adminConfirmAndCheckIn(b, adminName, 'Gate Pay + Entry', actor);
       playGateTone('success', soundEnabled);
@@ -549,7 +656,35 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
           : `Confirmed payment and admitted ${b.bookingCode}${counterSuffix}.`,
       );
     } catch (err) {
-      onNotify(localizeKnownMessage(formatFriendlyFirebaseError(err), lang));
+      const rawMsg = err instanceof Error ? err.message : '';
+      if (rawMsg.startsWith('ALREADY_CHECKED_IN|')) {
+        playGateTone('error', soundEnabled);
+        const parts = rawMsg.split('|');
+        const checkedAt = parts.length >= 5 ? parts[3] : parts[1];
+        const byStaff = parts.length >= 5 ? parts[4] : parts[2];
+        setScanResult(
+          buildAlreadyUsedVerdict(b, {
+            lang,
+            checkedAt,
+            approvedBy: byStaff,
+            scannedOnOtherGate: true,
+          }),
+        );
+      } else if (rawMsg.startsWith('ALREADY_CONFIRMED_PAID|')) {
+        playGateTone('warn', soundEnabled);
+        const parts = rawMsg.split('|');
+        const count = Number(parts[1] || 0);
+        const total = Math.max(1, Number(parts[2] || b.quantity || 1));
+        const byStaff = parts[3] || '';
+        const counterSuffix = total > 1 ? ` ${formatCheckInProgress(count, total)}` : '';
+        onNotify(
+          isAr
+            ? `الحجز ${b.bookingCode}${counterSuffix} دفعُه اتأكد بالفعل من جهاز تاني${byStaff ? ` (${byStaff})` : ''}.`
+            : `Booking ${b.bookingCode}${counterSuffix} was already confirmed on another device${byStaff ? ` (${byStaff})` : ''}.`,
+        );
+      } else {
+        onNotify(localizeKnownMessage(formatFriendlyFirebaseError(err), lang));
+      }
     } finally {
       setBusyCode(null);
     }
@@ -673,7 +808,28 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
               <h2 className="font-display font-bold text-lg text-white">{t.gateQrTitle}</h2>
               <p className="text-xs text-slate-400">{t.gateQrSubtitle}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {concerts.length > 0 && (
+                <label className="inline-flex items-center gap-1.5 text-xs text-slate-300">
+                  <span className="sr-only">{t.gateEventScopeLabel}</span>
+                  <select
+                    aria-label={t.gateEventScopeLabel}
+                    value={effectiveConcertId}
+                    onChange={(e) => {
+                      setSelectedConcertId(e.target.value);
+                      setVisibleRosterLimit(ROSTER_PAGE_SIZE);
+                    }}
+                    className="max-w-[200px] px-2.5 py-1.5 rounded-lg bg-[#08090C] border border-white/15 text-xs font-medium text-white focus:outline-none focus:border-white/45"
+                  >
+                    <option value="all">{t.gateAllEvents}</option>
+                    {concerts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <button
                 type="button"
                 onClick={() => setSoundEnabled((v) => !v)}
@@ -718,10 +874,15 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
             {cameraActive ? (
               <>
                 {/* Live Scanner Indicator */}
-                <div className="absolute top-3 start-3 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-black/75 backdrop-blur-md border border-white/15 text-[11px] font-mono-num font-semibold text-emerald-300">
+                <div className="absolute top-3 start-3 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-black/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-emerald-300">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   {t.cameraLiveBadge}
                 </div>
+                {cameraHeldCode && (
+                  <div className="absolute top-3 end-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-sky-950/85 backdrop-blur-md border border-sky-400/40 text-[10px] font-semibold text-sky-100">
+                    {t.cameraHoldBadge}
+                  </div>
+                )}
 
                 {/* Targeting Reticle Frame */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
@@ -839,6 +1000,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
           {scanResult && (
             <AdminCheckinVerdictCard
               scanResult={scanResult}
+              liveSynced={verdictLiveSynced}
               canConfirmPayments={canConfirmPayments}
               canUndoPayments={canUndoPayments}
               busyCode={busyCode}
@@ -873,7 +1035,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
                   type="text"
                   dir="ltr"
                   value={manualCode}
-                  onChange={(e) => setManualCode(e.target.value.toUpperCase())}
+                  onChange={(e) => setManualCode(normalizeScannedQrInput(e.target.value).toUpperCase())}
                   placeholder="GZ-XXXXXX"
                   className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#08090C] border border-white/12 text-sm text-white font-mono-num uppercase focus:outline-none focus:border-white/50"
                 />
@@ -899,7 +1061,8 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
 
       {/* Live Attendee Roster */}
       <AdminCheckinRoster
-        filteredRoster={filteredRoster}
+        filteredRoster={visibleRoster}
+        totalRosterCount={filteredRoster.length}
         rosterSearch={rosterSearch}
         rosterFilter={rosterFilter}
         canConfirmPayments={canConfirmPayments}
@@ -909,8 +1072,15 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         busyCode={busyCode}
         confirmDeleteCode={confirmDeleteCode}
         confirmUndoPayCode={confirmUndoPayCode}
-        onRosterSearchChange={setRosterSearch}
-        onRosterFilterChange={setRosterFilter}
+        onRosterSearchChange={(val) => {
+          setRosterSearch(val);
+          setVisibleRosterLimit(ROSTER_PAGE_SIZE);
+        }}
+        onRosterFilterChange={(filter) => {
+          setRosterFilter(filter);
+          setVisibleRosterLimit(ROSTER_PAGE_SIZE);
+        }}
+        onLoadMoreRoster={() => setVisibleRosterLimit((prev) => prev + ROSTER_PAGE_SIZE)}
         onConfirmPay={(b) => void handleConfirmPay(b)}
         onAdvanceOrUndo={(b, dir) => void handleRosterAdvanceOrUndo(b, dir)}
         onRequestUndoPay={(code) => {

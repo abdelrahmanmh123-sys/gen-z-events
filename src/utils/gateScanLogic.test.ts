@@ -449,3 +449,99 @@ test('buildPaymentRevertedVerdict locks reverted tickets cleanly in EN and AR an
   assert.equal(rescan.status, 'invalid_unpaid');
   assert.equal(rescan.isValid, false);
 });
+
+test('normalizeScannedQrInput cleans Arabic-Indic digits and WhatsApp RTL/zero-width marks cleanly', async () => {
+  const { normalizeScannedQrInput } = await import('./gateScanLogic');
+  assert.equal(normalizeScannedQrInput('  GZ-١٢٣٤٥٦  '), 'GZ-123456');
+  assert.equal(normalizeScannedQrInput('\u200F GZ-VALID١ \u200E'), 'GZ-VALID1');
+  assert.equal(normalizeScannedQrInput('\uFEFFOFF-BOOTH-٠٩\u200B'), 'OFF-BOOTH-09');
+
+  const hit = evaluateGateQrScan('\u200F gz-valid١ \u200E', BASE_BOOKINGS, {
+    lang: 'ar',
+    canConfirmPayments: false,
+  });
+  assert.equal(hit.status, 'valid_ready');
+  assert.equal(hit.isValid, true);
+  assert.equal(hit.booking?.bookingCode, 'GZ-VALID1');
+
+  // Structured custom offline codes classify as ticket codes (not foreign QR)
+  assert.equal(isGenZTicketCodeFormat('QENA-VIP-004'), true);
+  assert.equal(isGenZTicketCodeFormat('VIP_2026_05'), true);
+  const missingOffline = evaluateGateQrScan('QENA-VIP-999', BASE_BOOKINGS, {
+    lang: 'en',
+    canConfirmPayments: false,
+  });
+  assert.equal(missingOffline.status, 'invalid_not_found');
+});
+
+test('evaluateGateQrScan enforces activeConcertId gate scope without consuming wrong-concert tickets', () => {
+  const otherConcertBooking: Booking = {
+    ...BASE_BOOKINGS[0],
+    bookingCode: 'GZ-OTHER2',
+    concertId: 'c2',
+    concertTitle: 'New Year Electronic Night',
+    concertDate: 'Dec 31, 2026',
+    quantity: 2,
+    checkedIn: false,
+    checkedInCount: 0,
+  };
+
+  const blockedEn = evaluateGateQrScan('GZ-OTHER2', [...BASE_BOOKINGS, otherConcertBooking], {
+    lang: 'en',
+    canConfirmPayments: true,
+    activeConcertId: 'c1',
+    activeConcertTitle: 'Qena Winter Live',
+  });
+  assert.equal(blockedEn.status, 'invalid_wrong_concert');
+  assert.equal(blockedEn.isValid, false);
+  assert.equal(blockedEn.tone, 'warn');
+  assert.ok(blockedEn.verdictBadge.includes('WRONG EVENT'));
+  assert.ok(blockedEn.reason.includes('New Year Electronic Night'));
+  assert.ok(blockedEn.reason.includes('Qena Winter Live'));
+  assert.equal(blockedEn.admittedCount, 0);
+
+  const blockedAr = evaluateGateQrScan('GZ-OTHER2', [...BASE_BOOKINGS, otherConcertBooking], {
+    lang: 'ar',
+    canConfirmPayments: false,
+    activeConcertId: 'c1',
+    activeConcertTitle: 'حفلة قنا الشتوية',
+  });
+  assert.equal(blockedAr.status, 'invalid_wrong_concert');
+  assert.equal(blockedAr.isValid, false);
+  assert.ok(blockedAr.verdictBadge.includes('حفلة مختلفة'));
+  assert.ok(blockedAr.reason.includes('حفلة قنا الشتوية'));
+
+  // Matching concert or "all" scope approves cleanly
+  const matching = evaluateGateQrScan('GZ-VALID1', [...BASE_BOOKINGS, otherConcertBooking], {
+    lang: 'en',
+    canConfirmPayments: false,
+    activeConcertId: 'c1',
+    activeConcertTitle: 'Qena Winter Live',
+  });
+  assert.equal(matching.status, 'valid_ready');
+  assert.equal(matching.isValid, true);
+});
+
+test('buildBookingCodeLookupMap provides O(1) lookup parity for large multi-gate rosters', async () => {
+  const { buildBookingCodeLookupMap } = await import('./gateScanLogic');
+  const map = buildBookingCodeLookupMap(BASE_BOOKINGS);
+  assert.equal(map.size, BASE_BOOKINGS.length);
+  assert.equal(map.get('GZ-VALID1')?.customerName, 'Ahmed Hassan');
+
+  const viaMap = evaluateGateQrScan('\u200F gz-valid١ \u200E', [], {
+    lang: 'en',
+    canConfirmPayments: false,
+    bookingsByCode: map,
+  });
+  assert.equal(viaMap.status, 'valid_ready');
+  assert.equal(viaMap.isValid, true);
+  assert.equal(viaMap.booking?.bookingCode, 'GZ-VALID1');
+
+  const missingViaMap = evaluateGateQrScan('GZ-FAKE99', [], {
+    lang: 'en',
+    canConfirmPayments: false,
+    bookingsByCode: map,
+  });
+  assert.equal(missingViaMap.status, 'invalid_not_found');
+  assert.equal(missingViaMap.isValid, false);
+});

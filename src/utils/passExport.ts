@@ -11,49 +11,73 @@ import {
   TICKET_CANVAS_WIDTH,
 } from './ticketDesign';
 
+let sharedGateAudioCtx: AudioContext | null = null;
+
+function getSharedGateAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedGateAudioCtx || sharedGateAudioCtx.state === 'closed') {
+    sharedGateAudioCtx = new AudioCtx();
+  }
+  return sharedGateAudioCtx;
+}
+
 export function playGateTone(kind: 'success' | 'warn' | 'error', enabled: boolean) {
   if (!enabled || typeof window === 'undefined') return;
   try {
-    const AudioCtx =
-      window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    if (kind === 'success') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(660, now);
-      osc.frequency.setValueAtTime(990, now + 0.09);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.start(now);
-      osc.stop(now + 0.29);
-    } else if (kind === 'warn') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.setValueAtTime(340, now + 0.12);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-      osc.start(now);
-      osc.stop(now + 0.31);
-    } else {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, now);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-      osc.start(now);
-      osc.stop(now + 0.33);
-    }
-    setTimeout(() => {
+    const ctx = getSharedGateAudioContext();
+    if (!ctx) return;
+    const scheduleTone = () => {
       try {
-        void ctx.close();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch {
+            // ignore disconnect error
+          }
+        };
+        if (kind === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(990, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (kind === 'warn') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.setValueAtTime(340, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        }
       } catch {
-        // ignore close error
+        // ignore audio block
       }
-    }, 450);
+    };
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      void ctx.resume().then(scheduleTone).catch(() => {});
+    } else {
+      scheduleTone();
+    }
   } catch {
     // ignore audio block
   }
@@ -62,7 +86,7 @@ export function playGateTone(kind: 'success' | 'warn' | 'error', enabled: boolea
 export async function generateQrDataUrl(text: string): Promise<string> {
   return QRCode.toDataURL(text, {
     width: 512,
-    margin: 1,
+    margin: 2,
     errorCorrectionLevel: 'M',
     color: {
       dark: '#08090C',
