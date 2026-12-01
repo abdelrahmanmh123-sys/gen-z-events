@@ -51,9 +51,9 @@ export function buildConcertShareData(
       title: `${concert.title} — ${concert.artist}`,
       text: [
         `${concert.title} — ${concert.artist}`,
-        `التاريخ: ${concert.date} · الساعة ${concert.time}`,
+        `الميعاد: ${concert.date} · الساعة ${concert.time}`,
         `المكان: ${concert.venue}، قنا`,
-        `التذاكر تبدأ من ${formatCurrencyEgp(startingPrice, 'ar')} عبر Gen Z Events`,
+        `التذاكر بتبدأ من ${formatCurrencyEgp(startingPrice, 'ar')} على Gen Z Events`,
       ].join('\n'),
       url,
     };

@@ -182,7 +182,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 {t.staffCommandCenter}
               </p>
               <span
-                className={`hidden sm:inline-block shrink-0 font-mono-num text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                className={`hidden sm:inline-block shrink-0 text-[10px] font-bold uppercase tracking-wider rtl:tracking-normal px-2 py-0.5 rounded border ${
                   permissions.isSuperAdmin
                     ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
                     : 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300'

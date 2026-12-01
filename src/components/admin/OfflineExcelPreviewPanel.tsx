@@ -3,7 +3,12 @@ import { AlertCircle, CheckCircle2, FileSpreadsheet, Upload, X } from 'lucide-re
 import type { Concert } from '../../types';
 import { getTierColorHex, type ParsedOfflineBatchResult } from '../../utils/bookingLogic';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { formatCurrencyEgp, getTierCopy } from '../../i18n/translations';
+import {
+  formatArabicCount,
+  formatCurrencyEgp,
+  getTierCopy,
+  localizeKnownMessage,
+} from '../../i18n/translations';
 
 interface OfflineExcelPreviewPanelProps {
   fileName: string;
@@ -129,7 +134,7 @@ export const OfflineExcelPreviewPanel: React.FC<OfflineExcelPreviewPanelProps> =
               <span className="font-mono-num font-bold">
                 {t.rowWord} {err.rowNumber}:
               </span>{' '}
-              {err.reason}
+              {localizeKnownMessage(err.reason, lang)}
             </p>
           ))}
           {parsedImport.errors.length > 20 && (
@@ -214,9 +219,16 @@ export const OfflineExcelPreviewPanel: React.FC<OfflineExcelPreviewPanelProps> =
           <Upload className="w-3.5 h-3.5" />
           {importBusy
             ? t.importingFirestore
-            : `${t.confirmAndImport} ${parsedImport.validBookings.length} ${
-                parsedImport.validBookings.length === 1 ? t.recordWord : t.recordsPlural
-              }`}
+            : lang === 'ar'
+              ? `${t.confirmAndImport} ${formatArabicCount(parsedImport.validBookings.length, {
+                  one: 'سجل واحد',
+                  singular: 'سجل',
+                  dual: 'سجلين',
+                  plural: 'سجلات',
+                })}`
+              : `${t.confirmAndImport} ${parsedImport.validBookings.length} ${
+                  parsedImport.validBookings.length === 1 ? t.recordWord : t.recordsPlural
+                }`}
         </button>
       </div>
     </div>

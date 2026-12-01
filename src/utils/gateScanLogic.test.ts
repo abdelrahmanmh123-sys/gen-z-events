@@ -116,8 +116,10 @@ test('evaluateGateQrScan approves valid paid unused tickets in EN and AR', () =>
   });
   assert.equal(ar.status, 'valid_ready');
   assert.equal(ar.isValid, true);
-  assert.ok(ar.verdictBadge.includes('تذكرة صالحة'));
+  assert.ok(ar.verdictBadge.includes('تذكرة سليمة'));
   assert.ok(ar.reason.includes('GZ-VALID1'));
+  assert.ok(ar.reason.includes('فاضل تذكرة واحدة'));
+  assert.equal(ar.reason.includes('دخولاً'), false);
 });
 
 test('evaluateGateQrScan rejects already-used tickets with exact prior timestamp and staff detail', () => {
@@ -138,7 +140,7 @@ test('evaluateGateQrScan rejects already-used tickets with exact prior timestamp
   });
   assert.equal(ar.status, 'invalid_already_used');
   assert.equal(ar.isValid, false);
-  assert.ok(ar.verdictBadge.includes('مستخدمة مسبقاً'));
+  assert.ok(ar.verdictBadge.includes('اتستخدمت قبل كده'));
   assert.ok(ar.reason.includes('7:42 PM'));
 });
 
@@ -161,7 +163,7 @@ test('evaluateGateQrScan clearly flags foreign QR codes that are not from our ti
   });
   assert.equal(ar.status, 'invalid_wrong_qr');
   assert.equal(ar.isValid, false);
-  assert.ok(ar.headline.includes('ليس من تذاكر'));
+  assert.ok(ar.headline.includes('مش تبع تذاكر'));
 });
 
 test('evaluateGateQrScan flags unregistered GZ- codes as invalid and not found in our database', () => {
@@ -181,7 +183,7 @@ test('evaluateGateQrScan flags unregistered GZ- codes as invalid and not found i
   });
   assert.equal(ar.status, 'invalid_not_found');
   assert.equal(ar.isValid, false);
-  assert.ok(ar.reason.includes('غير مسجل'));
+  assert.ok(ar.reason.includes('مش متسجل'));
 });
 
 test('evaluateGateQrScan rejects unpaid tickets with role-specific guidance and handles unreadable images', () => {
@@ -200,7 +202,7 @@ test('evaluateGateQrScan rejects unpaid tickets with role-specific guidance and 
   });
   assert.equal(superAdmin.status, 'invalid_unpaid');
   assert.equal(superAdmin.isValid, false);
-  assert.ok(superAdmin.reason.includes('تأكيد الدفع بالأسفل'));
+  assert.ok(superAdmin.reason.includes('أكّد الدفع تحت'));
 
   const unreadable = buildUnreadableQrVerdict('ar');
   assert.equal(unreadable.status, 'invalid_unreadable');
@@ -230,7 +232,7 @@ test('camera fallback chain, error classification, and mobile image downscaling 
     { name: 'NotAllowedError' },
     { lang: 'ar', isEmbedded: false, isSecureContext: true },
   );
-  assert.ok(browserDenied.title.includes('مرفوضة'));
+  assert.ok(browserDenied.title.includes('مقفولة'));
   assert.ok(browserDenied.detail.includes('القفل'));
 
   const busy = classifyCameraError(
@@ -436,8 +438,8 @@ test('buildPaymentRevertedVerdict locks reverted tickets cleanly in EN and AR an
   const arVerdict = buildPaymentRevertedVerdict(paidCheckedBooking, 'ar');
   assert.equal(arVerdict.status, 'invalid_unpaid');
   assert.equal(arVerdict.isValid, false);
-  assert.ok(arVerdict.verdictBadge.includes('التراجع عن الدفع'));
-  assert.ok(arVerdict.reason.includes('إخفاء رمز الـ QR'));
+  assert.ok(arVerdict.verdictBadge.includes('اتلغى تأكيد الدفع'));
+  assert.ok(arVerdict.reason.includes('وقفلنا الـ QR'));
 
   // Subsequent scan of the reverted booking must be rejected as unpaid
   const rescan = evaluateGateQrScan('GZ-REV99', [enVerdict.booking!], {

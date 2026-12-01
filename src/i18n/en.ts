@@ -150,12 +150,9 @@ export const enTranslations = {
     copyNumber: 'Copy Number',
     transferRefLabel: 'Transfer Reference / Sender Mobile',
     step4HolderDetails: '4. Ticket Holder Details',
-    passWord: 'Pass',
-    passesWord: 'Passes',
     signInToReserve: 'Sign In to Reserve',
     verifyToReserve: 'Verify Email to Reserve',
     submitting: 'Submitting...',
-    reserveAction: 'Reserve',
     copiedNumberPrefix: 'Copied',
     addedWaitlistPrefix: 'Added to waitlist for',
     editPaymentNumbers: 'Edit Numbers',
@@ -167,7 +164,6 @@ export const enTranslations = {
     savePaymentNumbers: 'Save Numbers',
     savingPaymentNumbers: 'Saving...',
     paymentNumbersUpdatedToast: 'InstaPay & Vodafone Cash numbers updated live.',
-    superAdminBadge: 'Super Admin',
 
     // Tickets Modal
     myBookedTickets: 'My Booked Tickets',
@@ -183,7 +179,6 @@ export const enTranslations = {
     noPassesYet: 'No concert passes yet',
     noPassesYetDesc: 'Book any live show in Qena and your pass will appear here instantly.',
     qrLocked: 'QR Locked',
-    unlocksAfterCheck: 'Unlocks after transfer check',
     statusCheckedIn: 'Checked In',
     statusPaidReady: 'Paid · QR Ready',
     statusPendingVerification: 'Pending Verification',
@@ -286,7 +281,9 @@ export const enTranslations = {
 
     // Error Boundary
     errorTitle: 'Something went wrong',
+    errorUnexpected: 'An unexpected error occurred.',
     errorReload: 'Reload Gen Z Events',
+    secondsShort: 's',
 
     // Admin Workspace
     staffCommandCenter: 'Gen Z Events · Staff Command Center',
@@ -479,7 +476,6 @@ export const enTranslations = {
     colTierPrices: 'Tier Prices (S / G / V / L)',
     noLiveConcertsYet: 'No live concerts yet. Schedule a new concert to publish it.',
     customPaletteTag: 'Custom palette',
-    saveBtn: 'Save',
     editBtn: 'Edit',
     editConcertTitle: 'Edit Published Concert',
     editConcertSubtitle: 'Updates publish immediately to the live storefront across all devices.',

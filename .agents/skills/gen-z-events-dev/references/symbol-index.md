@@ -10,29 +10,29 @@ isValidId:L13, incoming:L17, existing:L21, isSignedIn:L25, isVerified:L29, email
 
 | File | Lines | Exports (`Symbol:Line`) |
 | :--- | ---: | :--- |
-| `src/App.tsx` | 894 | App:L71 |
+| `src/App.tsx` | 895 | App:L71 |
 | `src/components/admin/AdminAuditLog.tsx` | 411 | AdminAuditLog:L60 |
 | `src/components/admin/AdminCheckin.tsx` | 931 | AdminCheckin:L58 |
 | `src/components/admin/AdminCheckinRoster.tsx` | 294 | RosterFilter:L12, AdminCheckinRoster:L37 |
-| `src/components/admin/AdminCheckinVerdictCard.tsx` | 274 | AdminCheckinVerdictCard:L30 |
+| `src/components/admin/AdminCheckinVerdictCard.tsx` | 281 | AdminCheckinVerdictCard:L30 |
 | `src/components/admin/AdminContentPromos.tsx` | 456 | AdminContentPromos:L26 |
 | `src/components/admin/AdminDashboard.tsx` | 319 | AdminDashboard:L30 |
 | `src/components/admin/AdminManage.tsx` | 914 | AdminManage:L51 |
-| `src/components/admin/AdminOfflineTickets.tsx` | 661 | AdminOfflineTickets:L62 |
+| `src/components/admin/AdminOfflineTickets.tsx` | 672 | AdminOfflineTickets:L63 |
 | `src/components/admin/AdminQuickSearchModal.tsx` | 676 | AdminQuickSearchModal:L61 |
 | `src/components/admin/AdminSchedule.tsx` | 488 | AdminSchedule:L29 |
 | `src/components/admin/AdminTeam.tsx` | 267 | AdminTeam:L19 |
 | `src/components/admin/AdminWorkspace.tsx` | 399 | AdminWorkspace:L63 |
-| `src/components/admin/GoogleFormSyncPanel.tsx` | 908 | GoogleFormSyncPanel:L81 |
-| `src/components/admin/OfflineExcelPreviewPanel.tsx` | 224 | OfflineExcelPreviewPanel:L23 |
+| `src/components/admin/GoogleFormSyncPanel.tsx` | 949 | GoogleFormSyncPanel:L82 |
+| `src/components/admin/OfflineExcelPreviewPanel.tsx` | 236 | OfflineExcelPreviewPanel:L28 |
 | `src/components/admin/OfflineManualSaleForm.tsx` | 250 | OfflineManualSaleForm:L37 |
 | `src/components/admin/OfflineSalesLedger.tsx` | 298 | OfflineSalesLedger:L39 |
 | `src/components/admin/TierColorEditor.tsx` | 230 | TierColorEditor:L22 |
 | `src/components/AuthProfileModal.tsx` | 1014 | PENDING_PROFILE_STORAGE_KEY:L41, PendingSignupProfile:L43, savePendingSignupProfile:L50, readPendingSignupProfile:L58, clearPendingSignupProfile:L75, AuthProfileModal:L106 |
-| `src/components/BookingModal.tsx` | 925 | BookingModal:L72 |
+| `src/components/BookingModal.tsx` | 935 | BookingModal:L74 |
 | `src/components/BrandLogo.tsx` | 35 | BrandLogo:L15 |
 | `src/components/ConcertCard.tsx` | 207 | ConcertCard:L45 |
-| `src/components/ErrorBoundary.tsx` | 66 | ErrorBoundary:L10 |
+| `src/components/ErrorBoundary.tsx` | 70 | ErrorBoundary:L10 |
 | `src/components/Header.tsx` | 217 | Header:L18 |
 | `src/components/HeroSection.tsx` | 195 | HeroSection:L16 |
 | `src/components/PassTiersSection.tsx` | 85 | PassTiersSection:L12 |
@@ -41,11 +41,11 @@ isValidId:L13, incoming:L17, existing:L21, isSignedIn:L25, isVerified:L29, email
 | `src/components/VenueMapSection.tsx` | 314 | VenueMapSection:L25 |
 | `src/data/defaults.ts` | 92 | PRIMARY_ADMIN_EMAIL:L3, HERO_IMAGE_PATH:L4, VENUE_MAP_IMAGE_PATH:L5, BRAND_LOGO_PATH:L6, DEFAULT_TIER_COLORS:L8, TIER_COLOR_SWATCHES:L15, TICKET_TIERS:L26, PAYMENT_PHONE_NUMBER:L73, PAYMENT_WHATSAPP_NUMBER:L74, PAYMENT_WHATSAPP_DISPLAY:L75, PAYMENT_METHODS:L77 |
 | `src/firebase.ts` | 144 | re-export {formatFriendlyFirebaseError}:L20, db:L59, auth:L60, googleProvider:L61, OperationType:L64, FirestoreErrorInfo:L73, logFirestoreError:L114, handleFirestoreError:L123, ensureFreshVerifiedToken:L137 |
-| `src/i18n/ar.ts` | 593 | arTranslations:L3 |
-| `src/i18n/catalogCopy.ts` | 330 | Language:L11, TextDirection:L12, LANGUAGE_STORAGE_KEY:L14, resolveInitialLanguage:L16, getDirection:L20, formatCurrencyEgp:L24, TIER_COPY:L29, getTierCopy:L95, PAYMENT_COPY:L99, buildPaymentMethodCopy:L133, buildFooterSubtitle:L166, TICKET_ENTRY_TERMS:L178, getPaymentMethodLabel:L244, getGenreLabel:L261, getAdminRoleLabel:L266, AUDIT_ACTION_LABELS:L271, getAuditActionLabel:L312, SWATCH_NAME_AR:L316, getSwatchName:L327 |
-| `src/i18n/en.ts` | 594 | enTranslations:L3 |
+| `src/i18n/ar.ts` | 589 | arTranslations:L3 |
+| `src/i18n/catalogCopy.ts` | 387 | Language:L11, TextDirection:L12, LANGUAGE_STORAGE_KEY:L14, resolveInitialLanguage:L16, getDirection:L20, formatCurrencyEgp:L24, formatArabicCount:L33, formatOrderSummaryLabel:L50, formatReserveButtonLabel:L74, TIER_COPY:L86, getTierCopy:L152, PAYMENT_COPY:L156, buildPaymentMethodCopy:L190, buildFooterSubtitle:L223, TICKET_ENTRY_TERMS:L235, getPaymentMethodLabel:L301, getGenreLabel:L318, getAdminRoleLabel:L323, AUDIT_ACTION_LABELS:L328, getAuditActionLabel:L369, SWATCH_NAME_AR:L373, getSwatchName:L384 |
+| `src/i18n/en.ts` | 590 | enTranslations:L3 |
 | `src/i18n/LanguageContext.tsx` | 79 | LanguageProvider:L31, useLanguage:L73 |
-| `src/i18n/messages.ts` | 147 | formatPromoTiersSummary:L104, localizeKnownMessage:L115 |
+| `src/i18n/messages.ts` | 180 | formatPromoTiersSummary:L118, localizeKnownMessage:L129 |
 | `src/i18n/translations.ts` | 15 | re-export ./catalogCopy:L4, re-export ./messages:L5, re-export {enTranslations}:L6, re-export {arTranslations}:L7, translations:L9, TranslationKey:L14, TranslationDict:L15 |
 | `src/main.tsx` | 24 | *(module)* |
 | `src/services/firestore/auditHelper.ts` | 42 | resolveActor:L10, recordAuditLog:L23 |
@@ -65,26 +65,26 @@ isValidId:L13, incoming:L17, existing:L21, isSignedIn:L25, isVerified:L29, email
 | `src/utils/booking/validation.ts` | 563 | MAX_POSTER_DATA_URL_LENGTH:L5, isSafeHttpsUrl:L7, isSafeImageUrl:L19, BookingInputValidation:L30, validateBookingInput:L35, validateWaitlistInput:L73, SignupValidationResult:L103, PasswordStrengthResult:L113, toAsciiDigits:L191, normalizeEgyptianMobile:L197, AuthUserLike:L223, isVerifiedFanAccount:L229, isPendingEmailVerification:L234, isEmailVerifiedAdminCandidate:L239, validateFullName:L243, validateEgyptianMobile:L275, validateEmailAddress:L301, evaluatePasswordStrength:L326, validateSignupInput:L344, validateProfileUpdateInput:L390, parseBoundedIntInput:L429, PAYMENT_CONFIG_DOC_ID:L445, DEFAULT_PAYMENT_CONFIG:L447, resolvePaymentConfig:L454, PaymentConfigValidationResult:L490, validatePaymentConfigInput:L504 |
 | `src/utils/bookingLogic.ts` | 7 | re-export ./booking/pricing:L1, re-export ./booking/validation:L2, re-export ./booking/rbacAndTickets:L3, re-export ./booking/exports:L4, re-export ./booking/schedule:L5, re-export ./booking/offlineParser:L6, re-export ./booking/firebaseErrors:L7 |
 | `src/utils/excelOffline.ts` | 156 | ParsedSpreadsheetFile:L5, readSpreadsheetFile:L12, downloadOfflineTemplateXlsx:L43, buildOfflineExportRows:L92, exportOfflineBookingsXlsx:L127 |
-| `src/utils/gateScanLogic.ts` | 451 | GateScanStatus:L9, GateScanVerdict:L17, isGenZTicketCodeFormat:L37, formatScannedCodePreview:L46, buildAlreadyUsedVerdict:L52, buildGateScanSuccessVerdict:L127, evaluateGateQrScan:L215, buildPaymentRevertedVerdict:L298, buildUnreadableQrVerdict:L325, getCameraConstraintFallbacks:L344, CameraErrorInfo:L365, classifyCameraError:L374, computeDecodedImageDimensions:L436 |
+| `src/utils/gateScanLogic.ts` | 462 | GateScanStatus:L14, GateScanVerdict:L22, isGenZTicketCodeFormat:L42, formatScannedCodePreview:L51, buildAlreadyUsedVerdict:L57, buildGateScanSuccessVerdict:L132, evaluateGateQrScan:L226, buildPaymentRevertedVerdict:L309, buildUnreadableQrVerdict:L336, getCameraConstraintFallbacks:L355, CameraErrorInfo:L376, classifyCameraError:L385, computeDecodedImageDimensions:L447 |
 | `src/utils/googleFormsMapper.ts` | 736 | DEFAULT_OFFLINE_FORM_ID:L11, DEFAULT_OFFLINE_FORM_EDIT_URL:L12, DEFAULT_OFFLINE_FORM_PUBLIC_URL:L13, GoogleFormQuestion:L16, GoogleFormSchema:L24, GoogleFormAnswerValue:L32, GoogleFormRawResponse:L39, GoogleFormFieldMapping:L47, GoogleFormMappedRow:L59, GoogleFormSyncResult:L75, extractGoogleFormId:L95, parseGoogleFormSchemaPayload:L122, autoMapFormQuestions:L227, buildDeterministicFormBookingCode:L375, resolveFormOutletRef:L415, MapFormResponsesOptions:L444, mapGoogleFormResponsesToBookings:L457 |
 | `src/utils/passExport.ts` | 409 | playGateTone:L14, generateQrDataUrl:L62, generateOriginalQrDataUrl:L74, renderTicketPassPng:L114, copyTextToClipboard:L288, triggerFileDownload:L315, triggerDataUrlDownload:L327, compressPosterImage:L359 |
 | `src/utils/shareConcert.ts` | 129 | ConcertSharePayload:L6, ShareOutcome:L12, ShareConcertOptions:L14, resolveShareUrl:L26, buildConcertShareData:L42, formatShareClipboardText:L77, shareConcertDetails:L91 |
-| `src/utils/staffQuickSearch.ts` | 303 | QuickSearchScope:L9, StaffQuickSearchDataset:L11, StaffQuickSearchResults:L18, scoreBookingMatch:L43, scoreConcertMatch:L88, scorePromoMatch:L105, scoreWaitlistMatch:L119, runStaffQuickSearch:L142, toWhatsAppPhoneDigits:L250, buildStaffWhatsAppBookingUrl:L268, buildStaffWhatsAppWaitlistUrl:L290 |
-| `src/utils/ticketDesign.ts` | 227 | TicketDesignKey:L4, TicketDesignSpec:L6, TICKET_CANVAS_WIDTH:L19, TICKET_CANVAS_HEIGHT:L20, QR_ORIGINAL_EXPORT_SIZE:L21, QR_ORIGINAL_EXPORT_MARGIN:L22, buildQrDownloadFilename:L24, TICKET_STUB_SLOT:L45, TICKET_DESIGN_CATALOG:L55, getTicketDesignForTier:L102, TicketStubRects:L114, computeTicketStubRects:L121, TicketWhatsAppOptions:L166, buildTicketReceiptWhatsAppUrl:L178 |
+| `src/utils/staffQuickSearch.ts` | 310 | QuickSearchScope:L10, StaffQuickSearchDataset:L12, StaffQuickSearchResults:L19, scoreBookingMatch:L44, scoreConcertMatch:L89, scorePromoMatch:L106, scoreWaitlistMatch:L120, runStaffQuickSearch:L143, toWhatsAppPhoneDigits:L251, buildStaffWhatsAppBookingUrl:L269, buildStaffWhatsAppWaitlistUrl:L297 |
+| `src/utils/ticketDesign.ts` | 228 | TicketDesignKey:L5, TicketDesignSpec:L7, TICKET_CANVAS_WIDTH:L20, TICKET_CANVAS_HEIGHT:L21, QR_ORIGINAL_EXPORT_SIZE:L22, QR_ORIGINAL_EXPORT_MARGIN:L23, buildQrDownloadFilename:L25, TICKET_STUB_SLOT:L46, TICKET_DESIGN_CATALOG:L56, getTicketDesignForTier:L103, TicketStubRects:L115, computeTicketStubRects:L122, TicketWhatsAppOptions:L167, buildTicketReceiptWhatsAppUrl:L179 |
 
 ## Test Suites
 
 | Test File | Lines |
 | :--- | ---: |
 | `firestore.rules.test.ts` | 236 |
-| `src/i18n/translations.test.ts` | 231 |
+| `src/i18n/translations.test.ts` | 276 |
 | `src/utils/auditLog.test.ts` | 188 |
 | `src/utils/bookingLogic.test.ts` | 1408 |
 | `src/utils/browserCompat.test.ts` | 71 |
-| `src/utils/codebaseInvariants.test.ts` | 225 |
-| `src/utils/gateScanLogic.test.ts` | 412 |
+| `src/utils/codebaseInvariants.test.ts` | 245 |
+| `src/utils/gateScanLogic.test.ts` | 414 |
 | `src/utils/googleFormsMapper.test.ts` | 253 |
 | `src/utils/shareConcert.test.ts` | 130 |
-| `src/utils/staffQuickSearch.test.ts` | 160 |
-| `src/utils/ticketDesign.test.ts` | 165 |
+| `src/utils/staffQuickSearch.test.ts` | 166 |
+| `src/utils/ticketDesign.test.ts` | 166 |
 | `tests/firestore.emulator.test.ts` | 333 |

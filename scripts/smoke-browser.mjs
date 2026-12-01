@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { chromium } from 'playwright';
 
 const PORT = 4173;
@@ -20,12 +21,15 @@ async function waitForServer(url, timeoutMs = 20000) {
 }
 
 async function runSmoke() {
-  const isWin = process.platform === 'win32';
-  const viteBin = isWin ? 'node_modules\\.bin\\vite.cmd' : 'node_modules/.bin/vite';
-  const server = spawn(viteBin, ['preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
-    stdio: 'pipe',
-    shell: isWin,
-  });
+  const viteCli = path.resolve(process.cwd(), 'node_modules', 'vite', 'bin', 'vite.js');
+  const server = spawn(
+    process.execPath,
+    [viteCli, 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+    {
+      stdio: 'pipe',
+      shell: false,
+    },
+  );
 
   let browser;
   try {
@@ -84,29 +88,56 @@ async function runSmoke() {
     await page.keyboard.press('Escape');
     await lightbox.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2. Mobile 375px English check
+    // 2. Desktop Arabic RTL switch & Egyptian Arabic copy + numeral check
+    const desktopLangBtn = page.locator('header button:visible', { hasText: 'العربية' }).first();
+    await desktopLangBtn.click();
+    await page.waitForFunction(() => document.documentElement.dir === 'rtl', { timeout: 5000 });
+
+    const desktopArState = await page.evaluate(() => {
+      const bodyText = document.body.innerText || '';
+      return {
+        dir: document.documentElement.dir,
+        lang: document.documentElement.lang,
+        overflowX: document.documentElement.scrollWidth - window.innerWidth,
+        hasEgyptianNav: bodyText.includes('خريطة الحفلة'),
+        hasEgyptianHeroCta: bodyText.includes('شوف الحفلات'),
+        hasArabicIndicDigits: /[٠-٩]/.test(bodyText),
+      };
+    });
+    assert.equal(desktopArState.dir, 'rtl');
+    assert.equal(desktopArState.lang, 'ar');
+    assert.ok(
+      desktopArState.overflowX <= 1,
+      `Desktop AR RTL horizontal overflow detected: ${desktopArState.overflowX}px`,
+    );
+    assert.equal(desktopArState.hasEgyptianNav, true, 'Expected Egyptian Arabic nav label "خريطة الحفلة"');
+    assert.equal(desktopArState.hasEgyptianHeroCta, true, 'Expected Egyptian Arabic hero CTA "شوف الحفلات"');
+    assert.equal(
+      desktopArState.hasArabicIndicDigits,
+      false,
+      'Expected unified Western numerals (no Arabic-Indic digits) in rendered Arabic DOM',
+    );
+
+    // 3. Mobile 375px Arabic RTL check
     await page.setViewportSize({ width: 375, height: 812 });
+    const mobileArOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    assert.ok(mobileArOverflow <= 1, `Mobile AR RTL horizontal overflow detected: ${mobileArOverflow}px`);
+
+    // 4. Switch back to Mobile 375px English check
+    const mobileEnBtn = page.locator('header button:visible', { hasText: 'EN' }).first();
+    await mobileEnBtn.click();
+    await page.waitForFunction(() => document.documentElement.dir === 'ltr', { timeout: 5000 });
     const mobileEnOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     assert.ok(mobileEnOverflow <= 1, `Mobile EN horizontal overflow detected: ${mobileEnOverflow}px`);
 
-    // 3. Switch to Arabic RTL and verify dir="rtl", lang="ar", and zero mobile overflow
-    const langBtn = page.locator('header button', { hasText: 'العربية' }).first();
-    await langBtn.click();
-    await page.waitForFunction(() => document.documentElement.dir === 'rtl', { timeout: 5000 });
-
-    const mobileArState = await page.evaluate(() => ({
-      dir: document.documentElement.dir,
-      lang: document.documentElement.lang,
-      overflowX: document.documentElement.scrollWidth - window.innerWidth,
-    }));
-    assert.equal(mobileArState.dir, 'rtl');
-    assert.equal(mobileArState.lang, 'ar');
-    assert.ok(mobileArState.overflowX <= 1, `Mobile AR RTL horizontal overflow detected: ${mobileArState.overflowX}px`);
-
     assert.equal(pageErrors.length, 0, `Uncaught browser page errors: ${pageErrors.join(' | ')}`);
-    console.log('Browser smoke check PASSED (Desktop EN, Mobile 375px EN, Mobile 375px AR RTL, 0 page errors).');
+    console.log(
+      'Browser smoke check PASSED (Desktop EN + AR RTL, Mobile 375px AR RTL + EN, Egyptian Arabic copy & unified numerals, 0 page errors).',
+    );
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');

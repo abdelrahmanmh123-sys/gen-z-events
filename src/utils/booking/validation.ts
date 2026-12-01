@@ -514,7 +514,7 @@ export function validatePaymentConfigInput(input: {
       errorEn:
         'Enter a valid InstaPay mobile number (e.g. +201040206700 or 01040206700) or IPA address (e.g. name@instapay).',
       errorAr:
-        'يرجى إدخال رقم موبايل صحيح لإنستاباي (مثل 01040206700 أو +201040206700) أو عنوان IPA (مثل name@instapay).',
+        'اكتب رقم موبايل صح لإنستاباي (زي 01040206700 أو +201040206700) أو عنوان IPA (زي name@instapay).',
     };
   }
 
@@ -524,7 +524,7 @@ export function validatePaymentConfigInput(input: {
       return {
         valid: false,
         errorEn: 'Enter a valid InstaPay IPA address (e.g. genzevents@instapay).',
-        errorAr: 'يرجى إدخال عنوان إنستاباي (IPA) صحيح (مثل genzevents@instapay).',
+        errorAr: 'اكتب عنوان إنستاباي (IPA) صح (زي genzevents@instapay).',
       };
     }
     normalizedInsta = rawInsta;
@@ -536,7 +536,7 @@ export function validatePaymentConfigInput(input: {
         errorEn:
           'Enter a valid Egyptian mobile number for InstaPay (010, 011, 012, or 015) or an IPA address like name@instapay.',
         errorAr:
-          'يرجى إدخال رقم موبايل مصري صحيح لإنستاباي (يبدأ بـ 010 أو 011 أو 012 أو 015) أو عنوان IPA مثل name@instapay.',
+          'اكتب رقم موبايل مصري صح لإنستاباي (يبدأ بـ 010 أو 011 أو 012 أو 015) أو عنوان IPA زي name@instapay.',
       };
     }
     normalizedInsta = instaPhone.formatted;
@@ -549,7 +549,7 @@ export function validatePaymentConfigInput(input: {
       errorEn:
         'Enter a valid 11-digit Egyptian mobile number for Vodafone Cash / Mobile Wallets (010, 011, 012, or 015).',
       errorAr:
-        'يرجى إدخال رقم موبايل مصري صحيح لفودافون كاش / المحافظ الإلكترونية (١١ رقماً يبدأ بـ 010 أو 011 أو 012 أو 015).',
+        'اكتب رقم موبايل مصري صح لفودافون كاش / المحافظ الإلكترونية (11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015).',
     };
   }
 

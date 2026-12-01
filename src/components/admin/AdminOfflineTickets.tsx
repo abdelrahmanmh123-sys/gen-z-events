@@ -37,6 +37,7 @@ import {
 } from '../../utils/excelOffline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
+  formatArabicCount,
   formatCurrencyEgp,
   getTierCopy,
   localizeKnownMessage,
@@ -192,7 +193,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       setImportConcertId(activeConcert.id);
       onNotify(
         isAr
-          ? `تم تحميل ${parsed.rows.length} صفاً من الملف «${file.name}» للمراجعة.`
+          ? `اتحمّل ${parsed.rows.length} صف من ملف «${file.name}» للمراجعة.`
           : `Loaded ${parsed.rows.length} row(s) from "${file.name}" for review.`,
       );
     } catch (err) {
@@ -200,7 +201,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
         err instanceof Error
           ? localizeKnownMessage(err.message, lang)
           : isAr
-            ? 'تعذر قراءة ملف الإكسل.'
+            ? 'معرفناش نقرا ملف الإكسل.'
             : 'Failed to read spreadsheet file.',
       );
     }
@@ -224,7 +225,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       const dupSuffix =
         res.skippedDuplicateCount > 0
           ? isAr
-            ? ` (تم تخطي ${res.skippedDuplicateCount} سجل مكرر)`
+            ? ` (اتخطينا ${res.skippedDuplicateCount} سجل مكرر)`
             : ` (${res.skippedDuplicateCount} duplicate skipped)`
           : '';
       const revPart = canViewRevenueAnalytics
@@ -232,7 +233,17 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
         : '';
       onNotify(
         isAr
-          ? `تم استيراد ${res.importedCount} عملية أوفلاين (${res.importedTickets.toLocaleString()} تذكرة${revPart})${dupSuffix}.`
+          ? `استوردنا ${formatArabicCount(res.importedCount, {
+              one: 'عملية أوفلاين واحدة',
+              singular: 'عملية أوفلاين',
+              dual: 'عمليتين أوفلاين',
+              plural: 'عمليات أوفلاين',
+            })} (${formatArabicCount(res.importedTickets, {
+              one: 'تذكرة واحدة',
+              singular: 'تذكرة',
+              dual: 'تذكرتين',
+              plural: 'تذاكر',
+            })}${revPart})${dupSuffix}.`
           : `Imported ${res.importedCount} offline sale(s) (${res.importedTickets.toLocaleString()} tickets${revPart})${dupSuffix}.`,
       );
     } catch (err) {
@@ -246,19 +257,19 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
     e.preventDefault();
     if (manualBusy) return;
     if (!activeConcert) {
-      onNotify(isAr ? 'يرجى اختيار الحفل أولاً.' : 'Please select a concert first.');
+      onNotify(isAr ? 'اختار الحفلة الأول.' : 'Please select a concert first.');
       return;
     }
     const cleanName = manualName.trim().replace(/\s+/g, ' ').slice(0, 100);
     if (cleanName.length < 2) {
-      onNotify(isAr ? 'أدخل اسم المشتري (حرفين على الأقل).' : 'Enter the buyer name (at least 2 characters).');
+      onNotify(isAr ? 'اكتب اسم المشتري (حرفين على الأقل).' : 'Enter the buyer name (at least 2 characters).');
       return;
     }
     const cleanMobile = normalizeOfflineMobile(manualMobile);
     if (cleanMobile.length < 6) {
       onNotify(
         isAr
-          ? 'أدخل رقم موبايل صحيح للمشتري (٦ أرقام على الأقل).'
+          ? 'اكتب رقم موبايل صح للمشتري (6 أرقام على الأقل).'
           : 'Enter a valid buyer mobile number (at least 6 digits).',
       );
       return;
@@ -267,7 +278,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
     if (!qtyParsed.valid) {
       onNotify(
         isAr
-          ? `يجب أن يكون العدد رقماً صحيحاً بين ١ و ${MAX_OFFLINE_QTY_PER_ROW}.`
+          ? `العدد لازم يكون رقم صحيح بين 1 و ${MAX_OFFLINE_QTY_PER_ROW}.`
           : `Quantity must be a whole number between 1 and ${MAX_OFFLINE_QTY_PER_ROW}.`,
       );
       return;
@@ -279,7 +290,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       const amtParsed = parseBoundedIntInput(manualAmount, 0, 50000000);
       if (!amtParsed.valid) {
         onNotify(
-          isAr ? 'الإجمالي المخصص يجب أن يكون رقماً صحيحاً.' : 'Custom total EGP must be a valid whole number.',
+          isAr ? 'الإجمالي المخصص لازم يكون رقم صحيح.' : 'Custom total EGP must be a valid whole number.',
         );
         return;
       }
@@ -337,7 +348,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       const tierLabel = getTierCopy(manualTier, lang).name;
       onNotify(
         isAr
-          ? `تم تسجيل البيع الأوفلاين ${code} (${qtyParsed.value}x ${tierLabel}).`
+          ? `اتسجلت التذكرة الأوفلاين ${code} (${qtyParsed.value}× ${tierLabel}).`
           : `Recorded offline sale ${code} (${qtyParsed.value}x ${tierLabel}).`,
       );
     } catch (err) {
@@ -357,7 +368,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
           res.quantity > 1 ? ` ${formatCheckInProgress(res.checkedInCount, res.quantity)}` : '';
         onNotify(
           isAr
-            ? `تم تسجيل دخول ${b.bookingCode}${counterSuffix}.`
+            ? `اتسجل دخول ${b.bookingCode}${counterSuffix}.`
             : `Checked in ${b.bookingCode}${counterSuffix}.`,
         );
       } else {
@@ -366,7 +377,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
           res.quantity > 1 ? ` ${formatCheckInProgress(res.checkedInCount, res.quantity)}` : '';
         onNotify(
           isAr
-            ? `تم التراجع عن تسجيل دخول ${b.bookingCode}${counterSuffix}.`
+            ? `اتلغى دخول ${b.bookingCode}${counterSuffix}.`
             : `Reverted check-in for ${b.bookingCode}${counterSuffix}.`,
         );
       }
@@ -375,7 +386,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       if (rawMsg.startsWith('ALREADY_CHECKED_IN|')) {
         onNotify(
           isAr
-            ? `التذكرة ${b.bookingCode} تم استخدامها بالكامل بالفعل.`
+            ? `التذكرة ${b.bookingCode} دخلت بالكامل قبل كده.`
             : `Ticket ${b.bookingCode} is already fully checked in.`,
         );
       } else {
@@ -393,7 +404,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       await adminConfirmPayment(b, adminName, 'Offline Desk Confirm', actor);
       onNotify(
         isAr
-          ? `تم تأكيد الدفع للسجل الأوفلاين ${b.bookingCode}.`
+          ? `اتأكد دفع التذكرة الأوفلاين ${b.bookingCode}.`
           : `Confirmed payment for offline record ${b.bookingCode}.`,
       );
     } catch (err) {
@@ -412,14 +423,14 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       if (!reverted) {
         onNotify(
           isAr
-            ? `السجل ${b.bookingCode} بالفعل بانتظار تأكيد الدفع.`
+            ? `السجل ${b.bookingCode} بالفعل قيد مراجعة الدفع.`
             : `Record ${b.bookingCode} is already pending payment.`,
         );
         return;
       }
       onNotify(
         isAr
-          ? `تم التراجع عن تأكيد الدفع للسجل ${b.bookingCode} مع الاحتفاظ بالتذكرة.`
+          ? `اتلغى تأكيد الدفع للسجل ${b.bookingCode} مع الاحتفاظ بالتذكرة.`
           : `Payment confirmation undone for ${b.bookingCode} while keeping the record.`,
       );
     } catch (err) {
@@ -437,7 +448,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
       setConfirmDeleteCode(null);
       onNotify(
         isAr
-          ? `تم حذف السجل الأوفلاين ${b.bookingCode} واستعادة المقاعد.`
+          ? `اتمسح السجل الأوفلاين ${b.bookingCode} ورجعت التذاكر المتاحة.`
           : `Deleted offline record ${b.bookingCode} and restored seats.`,
       );
     } catch (err) {
@@ -483,7 +494,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
             onClick={() => {
               downloadOfflineTemplateXlsx(activeConcert || undefined);
               onNotify(
-                isAr ? 'تم تحميل نموذج الإكسل (.xlsx).' : 'Downloaded Excel import template (.xlsx).',
+                isAr ? 'نزل نموذج الإكسل (.xlsx).' : 'Downloaded Excel import template (.xlsx).',
               );
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-white transition-colors"
@@ -511,7 +522,7 @@ export const AdminOfflineTickets: React.FC<AdminOfflineTicketsProps> = ({
                 });
                 onNotify(
                   isAr
-                    ? `تم تصدير ${filteredOffline.length} سجل أوفلاين إلى ملف إكسل (.xlsx).`
+                    ? `اتصدّر ${filteredOffline.length} سجل أوفلاين لملف إكسل (.xlsx).`
                     : `Exported ${filteredOffline.length} offline ticket rows to Excel (.xlsx).`,
                 );
               }}

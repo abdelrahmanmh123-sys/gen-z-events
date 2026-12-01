@@ -146,15 +146,15 @@ export const AdminCheckinRoster: React.FC<AdminCheckinRosterProps> = ({
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-block font-mono-num text-[10px] font-bold uppercase ${
+                      className={`inline-block text-[10px] font-bold uppercase tracking-wider rtl:tracking-normal ${
                         b.paymentStatus === 'Paid' ? 'text-emerald-400' : 'text-amber-300'
                       }`}
                     >
                       {b.paymentStatus === 'Paid' ? t.statusPaid : t.statusPending}
                     </span>
-                    <p className="text-[11px] font-mono-num text-slate-400">
+                    <p className="text-[11px] text-slate-400">
                       {getPaymentMethodLabel(b.paymentMethod, lang)} ·{' '}
-                      <span dir="ltr">{b.transferRef}</span>
+                      <span className="font-mono-num" dir="ltr">{b.transferRef}</span>
                     </p>
                   </td>
                   <td className="px-4 py-3 text-end whitespace-nowrap">

@@ -1,4 +1,5 @@
 import type { Booking, Concert, Promo, WaitlistEntry } from '../types';
+import { formatOrderSummaryLabel, getTierCopy } from '../i18n/translations';
 import {
   getBookingCheckedInCount,
   normalizeEgyptianMobile,
@@ -275,13 +276,19 @@ export function buildStaffWhatsAppBookingUrl(
   const phone = toWhatsAppPhoneDigits(booking.customerMobile);
   if (!phone) return null;
 
+  const arTierSummary = formatOrderSummaryLabel(
+    booking.quantity,
+    getTierCopy(booking.tier, 'ar').name,
+    'ar',
+  );
+
   const msg =
     booking.paymentStatus === 'Paid'
       ? lang === 'ar'
-        ? `أهلاً ${booking.customerName}، تم تأكيد دفع حجزك (${booking.bookingCode}) لحفل ${booking.concertTitle} (${booking.quantity}× ${booking.tier}). يمكنك الآن فتح «تذاكري» على Gen Z Events لتحميل تذكرتك ورمز الـ QR.`
+        ? `أهلاً ${booking.customerName}، دفعك اتأكد خلاص لحجزك (${booking.bookingCode}) في حفلة ${booking.concertTitle} (${arTierSummary}). تقدر دلوقتي تفتح «تذاكري» على Gen Z Events وتنزّل تذكرتك وكود الـ QR.`
         : `Hi ${booking.customerName}, your payment for booking ${booking.bookingCode} (${booking.concertTitle} · ${booking.quantity}x ${booking.tier}) is confirmed! Open "My Tickets" on Gen Z Events to download your QR pass.`
       : lang === 'ar'
-        ? `أهلاً ${booking.customerName}، بخصوص حجزك المعلق (${booking.bookingCode}) لحفل ${booking.concertTitle} بقيمة ${booking.totalEgp.toLocaleString('en-US')} ج.م — يرجى إرسال صورة إيصال التحويل لتأكيد التذكرة وفتح رمز الـ QR.`
+        ? `أهلاً ${booking.customerName}، بخصوص حجزك المعلّق (${booking.bookingCode}) لحفلة ${booking.concertTitle} بمبلغ ${booking.totalEgp.toLocaleString('en-US')} ج.م — ابعتلنا سكرين شوت التحويل هنا عشان نأكدلك التذكرة ونفتحلك كود الـ QR.`
         : `Hi ${booking.customerName}, regarding your pending booking ${booking.bookingCode} for ${booking.concertTitle} (${booking.totalEgp.toLocaleString('en-US')} EGP) — please send your transfer screenshot so we can confirm payment and unlock your QR pass.`;
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
@@ -296,7 +303,7 @@ export function buildStaffWhatsAppWaitlistUrl(
 
   const msg =
     lang === 'ar'
-      ? `أهلاً ${entry.name}، خبر سار من Gen Z Events! توفرت تذاكر لحفل ${entry.concertTitle}. يمكنك الحجز الآن من الموقع.`
+      ? `أهلاً ${entry.name}، خبر حلو من Gen Z Events! اتوفر تذاكر جديدة لحفلة ${entry.concertTitle}. الحق احجز دلوقتي من الموقع.`
       : `Hi ${entry.name}, good news from Gen Z Events! Seats are now available for ${entry.concertTitle}. Book now on the website.`;
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;

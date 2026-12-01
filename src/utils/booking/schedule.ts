@@ -231,7 +231,7 @@ export function validateAndBuildConcertEditPayload(
     return {
       valid: false,
       errorEn: 'Please complete title, artist, venue, genre (2+ chars), and description (4+ chars).',
-      errorAr: 'يرجى استكمال اسم الحفل والفنان والمكان والتصنيف (حرفان على الأقل) والوصف (٤ أحرف على الأقل).',
+      errorAr: 'كمّل اسم الحفلة والفنان والمكان والتصنيف (حرفين على الأقل) والوصف (4 حروف على الأقل).',
     };
   }
 
@@ -240,7 +240,7 @@ export function validateAndBuildConcertEditPayload(
     return {
       valid: false,
       errorEn: 'Please pick a valid event date and start time.',
-      errorAr: 'يرجى اختيار تاريخ ووقت بداية صحيحين للحفل.',
+      errorAr: 'اختار تاريخ ووقت بداية صح للحفلة.',
     };
   }
   const { isoDate: cleanIsoDate, isoTime: cleanIsoTime } = scheduleCheck;
@@ -250,7 +250,7 @@ export function validateAndBuildConcertEditPayload(
     return {
       valid: false,
       errorEn: 'Total capacity must be a whole number between 1 and 50,000.',
-      errorAr: 'يجب أن تكون السعة الإجمالية عدداً صحيحاً بين 1 و 50,000.',
+      errorAr: 'إجمالي التذاكر لازم يكون رقم صحيح بين 1 و 50,000.',
     };
   }
 
@@ -259,7 +259,7 @@ export function validateAndBuildConcertEditPayload(
     return {
       valid: false,
       errorEn: `Seats left must be a whole number between 0 and ${totalParsed.value.toLocaleString('en-US')}.`,
-      errorAr: `يجب أن تكون المقاعد المتبقية عدداً صحيحاً بين 0 و ${totalParsed.value.toLocaleString('en-US')}.`,
+      errorAr: `التذاكر المتاحة لازم تكون رقم صحيح بين 0 و ${totalParsed.value.toLocaleString('en-US')}.`,
     };
   }
 
@@ -271,7 +271,7 @@ export function validateAndBuildConcertEditPayload(
     return {
       valid: false,
       errorEn: 'All tier prices must be valid whole numbers between 0 and 100,000 EGP.',
-      errorAr: 'يجب أن تكون أسعار جميع الفئات أعداداً صحيحة بين 0 و 100,000 ج.م.',
+      errorAr: 'أسعار كل الفئات لازم تكون أرقام صحيحة بين 0 و 100,000 ج.م.',
     };
   }
 
@@ -280,14 +280,14 @@ export function validateAndBuildConcertEditPayload(
     return {
       valid: false,
       errorEn: 'Poster image or URL is too large. Please upload a smaller image or shorter HTTPS link.',
-      errorAr: 'حجم صورة البوستر أو الرابط كبير جداً. يرجى رفع صورة أصغر أو رابط HTTPS أقصر.',
+      errorAr: 'حجم صورة البوستر أو اللينك كبير أوي. ارفع صورة أصغر أو حط رابط HTTPS أقصر.',
     };
   }
   if (trimmedPoster.length > 0 && !isSafeImageUrl(trimmedPoster)) {
     return {
       valid: false,
       errorEn: 'Poster URL must start with https:// or use Upload Image (JPG/PNG/WebP).',
-      errorAr: 'يجب أن يبدأ رابط البوستر بـ https:// أو استخدام زر رفع صورة (JPG/PNG/WebP).',
+      errorAr: 'لينك البوستر لازم يبدأ بـ https:// أو استخدم زرار رفع صورة (JPG/PNG/WebP).',
     };
   }
 
@@ -298,7 +298,7 @@ export function validateAndBuildConcertEditPayload(
       return {
         valid: false,
         errorEn: colorCheck.error || 'Please fix invalid hex colors before saving.',
-        errorAr: 'يرجى تصحيح أكواد الألوان (Hex) غير الصالحة قبل الحفظ.',
+        errorAr: 'صلّح أكواد الألوان (Hex) الغلط الأول قبل الحفظ.',
       };
     }
     resolvedTierColors = colorCheck.normalized;

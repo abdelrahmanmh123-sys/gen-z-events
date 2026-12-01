@@ -544,7 +544,7 @@ export function mapGoogleFormResponsesToBookings(
         bookingCode,
         status: 'skipped',
         skipReason: isAr
-          ? 'الاسم مفقود أو أقل من حرفين.'
+          ? 'الاسم ناقص أو أقل من حرفين.'
           : 'Missing or invalid customer name (at least 2 characters).',
         rawName,
         rawMobile,
@@ -567,7 +567,7 @@ export function mapGoogleFormResponsesToBookings(
         bookingCode,
         status: 'skipped',
         skipReason: isAr
-          ? `رقم الواتساب/الموبايل غير صالح للعميل «${cleanName}» (٦ أرقام على الأقل).`
+          ? `رقم الواتساب أو الموبايل غلط للعميل «${cleanName}» (لازم 6 أرقام على الأقل).`
           : `Missing or invalid WhatsApp/mobile number for "${cleanName}" (need at least 6 digits).`,
         rawName,
         rawMobile,
@@ -590,7 +590,7 @@ export function mapGoogleFormResponsesToBookings(
         bookingCode,
         status: 'skipped',
         skipReason: isAr
-          ? `فئة التذكرة غير معروفة («${rawTier || 'فارغ'}») للعميل «${cleanName}».`
+          ? `فئة التذكرة مش معروفة («${rawTier || 'فاضي'}») للعميل «${cleanName}».`
           : `Unknown ticket tier ("${rawTier || 'empty'}") for "${cleanName}". Expected Silver, Gold, Fan Pit/VIP, or Lounge.`,
         rawName,
         rawMobile,
@@ -616,7 +616,7 @@ export function mapGoogleFormResponsesToBookings(
           bookingCode,
           status: 'skipped',
           skipReason: isAr
-            ? `العدد غير صالح («${rawQty}») للعميل «${cleanName}».`
+            ? `العدد غلط («${rawQty}») للعميل «${cleanName}».`
             : `Invalid ticket quantity ("${rawQty}") for "${cleanName}".`,
           rawName,
           rawMobile,
@@ -654,7 +654,7 @@ export function mapGoogleFormResponsesToBookings(
           bookingCode,
           status: 'skipped',
           skipReason: isAr
-            ? `المبلغ غير صالح («${rawAmount}») للعميل «${cleanName}».`
+            ? `المبلغ غلط («${rawAmount}») للعميل «${cleanName}».`
             : `Invalid total amount ("${rawAmount}") for "${cleanName}".`,
           rawName,
           rawMobile,

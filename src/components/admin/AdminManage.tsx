@@ -154,7 +154,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
     setEditLounge(String(suggested.Lounge));
     onNotify(
       isAr
-        ? 'تم تطبيق الأسعار المقترحة لجميع الفئات بناءً على سعر سيلفر.'
+        ? 'اتطبّقت الأسعار المقترحة لكل الفئات على أساس سعر سيلفر.'
         : 'Applied suggested tier pricing from Silver base.',
     );
   };
@@ -172,13 +172,13 @@ export const AdminManage: React.FC<AdminManageProps> = ({
       const compressed = await compressPosterImage(file);
       setEditPosterUrl(compressed);
       setEditError('');
-      onNotify(isAr ? 'تم ضغط صورة البوستر وتجهيزها.' : 'Poster image compressed and ready.');
+      onNotify(isAr ? 'صورة البوستر اتضغطت وجاهزة.' : 'Poster image compressed and ready.');
     } catch (err) {
       const msg =
         err instanceof Error
-          ? err.message
+          ? localizeKnownMessage(err.message, lang)
           : isAr
-            ? 'تعذر ضغط صورة البوستر.'
+            ? 'معرفناش نضغط صورة البوستر.'
             : 'Failed to compress poster.';
       setEditError(msg);
       onNotify(msg);
@@ -224,7 +224,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
       setEditError('');
       onNotify(
         isAr
-          ? `تم تحديث جميع تفاصيل حفل «${validation.concert.title}» بنجاح.`
+          ? `تفاصيل حفلة «${validation.concert.title}» اتحدثت بنجاح.`
           : `Updated all details for "${validation.concert.title}".`,
       );
     } catch (err) {
@@ -247,7 +247,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
       }
       onNotify(
         isAr
-          ? `تمت إزالة حفل ${c.title} من الجدول المباشر.`
+          ? `اتشالت حفلة ${c.title} من الجدول المباشر.`
           : `Removed ${c.title} from live lineup.`,
       );
     } catch (err) {
@@ -267,7 +267,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
     );
     onNotify(
       isAr
-        ? `تم تصدير ${bookings.length} سجل حضور إلى ملف CSV.`
+        ? `اتصدّر ${bookings.length} سجل حضور لملف CSV.`
         : `Exported ${bookings.length} attendee rows to CSV.`,
     );
   };
@@ -277,7 +277,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
     setBusyWaitlistId(id);
     try {
       await deleteWaitlistEntry(id);
-      onNotify(isAr ? 'تمت إزالة السجل من قائمة الانتظار.' : 'Waitlist entry removed.');
+      onNotify(isAr ? 'اتشال السجل من قائمة الانتظار.' : 'Waitlist entry removed.');
     } catch (err) {
       onNotify(localizeKnownMessage(formatFriendlyFirebaseError(err), lang));
     } finally {
@@ -480,7 +480,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
                             void copyTextToClipboard(w.mobile).then(() => {
                               onNotify(
                                 isAr
-                                  ? `تم نسخ رقم الموبايل ${w.mobile}`
+                                  ? `اتنسخ رقم الموبايل ${w.mobile}`
                                   : `Copied mobile ${w.mobile}`,
                               );
                             });
@@ -729,7 +729,7 @@ export const AdminManage: React.FC<AdminManageProps> = ({
                   ) : (
                     <span>
                       {isAr
-                        ? 'اختر تاريخاً ووقتاً لمعاينة الموعد'
+                        ? 'اختار تاريخ ووقت عشان تشوف الميعاد'
                         : 'Select date and time to preview schedule'}
                     </span>
                   )}

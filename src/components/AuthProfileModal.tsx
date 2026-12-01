@@ -808,7 +808,7 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
                   className="w-full py-2.5 rounded-lg border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-50 text-xs font-semibold text-white transition-colors"
                 >
                   {resendCooldown > 0
-                    ? `${t.resendVerification} (${resendCooldown}s)`
+                    ? `${t.resendVerification} (${resendCooldown}${lang === 'ar' ? ' ' : ''}${t.secondsShort})`
                     : t.resendVerification}
                 </button>
               </div>

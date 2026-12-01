@@ -16,6 +16,7 @@ import {
 import { formatFriendlyFirebaseError } from '../../firebase';
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
+  formatArabicCount,
   formatCurrencyEgp,
   getTierCopy,
   localizeKnownMessage,
@@ -153,7 +154,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
       if (!token) {
         setErrorMsg(
           isAr
-            ? 'يرجى ربط حساب Google Forms أولاً لقراءة ردود الفورم.'
+            ? 'اربط حساب Google Forms الأول عشان نقدر نقرا ردود الفورم.'
             : 'Please connect Google Forms first to read form responses.',
         );
         return;
@@ -162,10 +163,10 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
         setErrorMsg(
           parsedFormRef.isResponderUrl
             ? isAr
-              ? 'هذا رابط العرض العام (/d/e/1FAIpQL...). يرجى لصق رابط التعديل (/forms/d/<ID>/edit) أو الضغط على استعادة الرابط الافتراضي.'
+              ? 'ده رابط العرض العام (/d/e/1FAIpQL...). الصق رابط التعديل (/forms/d/<ID>/edit) أو دوس «رجّع الفورم الافتراضي».'
               : 'That is a public responder link (/d/e/1FAIpQL...). Please paste the edit URL (/forms/d/<ID>/edit) or click Reset Default.'
             : isAr
-              ? 'رابط أو معرّف Google Form غير صالح.'
+              ? 'رابط أو معرّف Google Form مش صح.'
               : 'Invalid Google Form URL or ID.',
         );
         return;
@@ -203,7 +204,12 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
         if (!silent) {
           onNotify(
             isAr
-              ? `تمت قراءة ${responses.length} رد من فورم «${schema.title}» بنجاح.`
+              ? `قرينا ${formatArabicCount(responses.length, {
+                  one: 'رد واحد',
+                  singular: 'رد',
+                  dual: 'ردين',
+                  plural: 'ردود',
+                })} من فورم «${schema.title}» بنجاح.`
               : `Fetched ${responses.length} response(s) from "${schema.title}".`,
           );
         }
@@ -214,19 +220,19 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             setConnectedEmail(null);
             setErrorMsg(
               isAr
-                ? 'انتهت جلسة Google Forms. يرجى إعادة الربط بحساب Google للمتابعة.'
+                ? 'جلسة Google Forms خلصت. اربط حساب Google تاني عشان تكمل.'
                 : err.message,
             );
           } else if (err.code === 'forbidden') {
             setErrorMsg(
               isAr
-                ? 'تم رفض الوصول من Google Forms. تأكد من تسجيل الدخول بحساب Google المالك للفورم والموافقة على صلاحية القراءة.'
+                ? 'Google Forms رفض الوصول. اتأكد إنك مسجّل بحساب Google اللي عامل الفورم ووافقت على صلاحية القراءة.'
                 : err.message,
             );
           } else if (err.code === 'not_found') {
             setErrorMsg(
               isAr
-                ? 'لم يتم العثور على الفورم. تأكد من استخدام رابط التعديل الصحيح (/forms/d/<ID>/edit).'
+                ? 'ملقيناش الفورم ده. اتأكد إنك حاطط رابط التعديل الصح (/forms/d/<ID>/edit).'
                 : err.message,
             );
           } else {
@@ -237,7 +243,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             err instanceof Error
               ? err.message
               : isAr
-                ? 'تعذر الاتصال بـ Google Forms.'
+                ? 'معرفناش نتصل بـ Google Forms.'
                 : 'Failed to sync Google Form responses.',
           );
         }
@@ -271,7 +277,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
       if (err instanceof GoogleFormsApiError && err.code === 'popup_closed') {
         setErrorMsg(
           isAr
-            ? 'تم إغلاق نافذة تسجيل الدخول بـ Google قبل إتمام الربط.'
+            ? 'نافذة تسجيل الدخول بجوجل اتقفلت قبل ما الربط يكمل.'
             : 'Google sign-in popup was closed before completing.',
         );
       } else {
@@ -279,7 +285,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
           err instanceof Error
             ? err.message
             : isAr
-              ? 'تعذر ربط حساب Google Forms.'
+              ? 'معرفناش نربط حساب Google Forms.'
               : 'Could not connect Google Forms.',
         );
       }
@@ -293,7 +299,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
     setAccessToken(null);
     setConnectedEmail(null);
     setAutoRefresh(false);
-    onNotify(isAr ? 'تم فصل جلسة Google Forms.' : 'Disconnected Google Forms session.');
+    onNotify(isAr ? 'اتقفلت جلسة Google Forms.' : 'Disconnected Google Forms session.');
   };
 
   const syncResult = useMemo(() => {
@@ -327,7 +333,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
       const dupSuffix =
         res.skippedDuplicateCount > 0
           ? isAr
-            ? ` (تم تخطي ${res.skippedDuplicateCount} متزامن مسبقاً)`
+            ? ` (اتخطينا ${res.skippedDuplicateCount} متزامن قبل كده)`
             : ` (${res.skippedDuplicateCount} already synced)`
           : '';
       const revPart = canViewRevenueAnalytics
@@ -335,7 +341,17 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
         : '';
       onNotify(
         isAr
-          ? `تم استيراد ${res.importedCount} تذكرة جديدة من Google Form (${res.importedTickets.toLocaleString()} تذكرة${revPart})${dupSuffix}.`
+          ? `استوردنا ${formatArabicCount(res.importedCount, {
+              one: 'طلب واحد جديد',
+              singular: 'طلب جديد',
+              dual: 'طلبين جداد',
+              plural: 'طلبات جديدة',
+            })} من Google Form (${formatArabicCount(res.importedTickets, {
+              one: 'تذكرة واحدة',
+              singular: 'تذكرة',
+              dual: 'تذكرتين',
+              plural: 'تذاكر',
+            })}${revPart})${dupSuffix}.`
           : `Imported ${res.importedCount} new Google Form ticket(s) (${res.importedTickets.toLocaleString()} passes${revPart})${dupSuffix}.`,
       );
     } catch (err: unknown) {
@@ -372,8 +388,8 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
       key: 'otherOutletQuestionId',
       label: isAr ? 'مركز البيع عند اختيار "أخرى"' : 'Custom "Other" Outlet',
     },
-    { key: 'quantityQuestionId', label: isAr ? 'العدد (اختياري، الافتراضي ١)' : 'Quantity (Optional, default 1)' },
-    { key: 'emailQuestionId', label: isAr ? 'البريد الإلكتروني (اختياري)' : 'Email (Optional)' },
+    { key: 'quantityQuestionId', label: isAr ? 'العدد (اختياري، الافتراضي 1)' : 'Quantity (Optional, default 1)' },
+    { key: 'emailQuestionId', label: isAr ? 'الإيميل (اختياري)' : 'Email (Optional)' },
     { key: 'totalAmountQuestionId', label: isAr ? 'المبلغ المخصص (اختياري)' : 'Custom Total EGP (Optional)' },
   ];
 
@@ -407,7 +423,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
             {isAr
-              ? 'مربوط مباشرةً بفورم GEN Z EVENTS — يقرأ الأسئلة والردود بدقة (الاسم، الواتساب، الفئة بما فيها Fan Pit، ومركز البيع مع دعم «أخرى») بدون أي تكرار.'
+              ? 'مربوط مباشر بفورم GEN Z EVENTS — بيقرا الأسئلة والردود بدقة (الاسم، الواتساب، الفئة ومن ضمنها Fan Pit، ومركز البيع مع دعم «أخرى») من غير أي تكرار.'
               : 'Bound directly to the GEN Z EVENTS offline form — reads exact questions & submissions (Name, WhatsApp, Tier including Fan Pit, and Sales Outlet with conditional "Other") with automatic duplicate protection.'}
           </p>
         </div>
@@ -420,7 +436,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-semibold text-white transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
-            {isAr ? 'فتح الفورم' : 'Open Form'}
+            {isAr ? 'افتح الفورم' : 'Open Form'}
           </a>
 
           {!accessToken ? (
@@ -460,10 +476,10 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               <span>
                 {connecting
                   ? isAr
-                    ? 'جارٍ الربط بـ Google...'
+                    ? 'جاري الربط بجوجل...'
                     : 'Connecting Google...'
                   : isAr
-                    ? 'Sign in with Google · ربط Google Forms'
+                    ? 'ربط حساب Google Forms'
                     : 'Sign in with Google to Sync Form'}
               </span>
             </button>
@@ -478,10 +494,10 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 {syncing
                   ? isAr
-                    ? 'جارٍ المزامنة...'
+                    ? 'جاري المزامنة...'
                     : 'Syncing...'
                   : isAr
-                    ? 'مزامنة الردود الآن'
+                    ? 'زامن الردود دلوقتي'
                     : 'Sync Responses Now'}
               </button>
               <button
@@ -519,7 +535,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
                 className="inline-flex items-center gap-1 text-[10px] text-amber-300 hover:text-amber-200 normal-case"
               >
                 <RotateCcw className="w-3 h-3" />
-                {isAr ? 'استعادة الفورم الافتراضي' : 'Reset Default'}
+                {isAr ? 'رجّع الفورم الافتراضي' : 'Reset Default'}
               </button>
             )}
           </label>
@@ -538,7 +554,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
           {parsedFormRef.isResponderUrl ? (
             <p className="text-[11px] text-amber-300">
               {isAr
-                ? 'استخدم رابط التعديل (/forms/d/<ID>/edit) وليس رابط الرد العام (/d/e/1FAIpQL...).'
+                ? 'استخدم رابط التعديل (/forms/d/<ID>/edit) مش رابط الرد العام (/d/e/1FAIpQL...).'
                 : 'Use the edit link (/forms/d/<ID>/edit), not the public responder link (/d/e/1FAIpQL...).'}
             </p>
           ) : activeFormId ? (
@@ -566,7 +582,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             </p>
           ) : (
             <p className="text-[11px] text-rose-300">
-              {isAr ? 'أدخل رابط Google Form صحيح.' : 'Enter a valid Google Form URL or ID.'}
+              {isAr ? 'اكتب رابط Google Form صح.' : 'Enter a valid Google Form URL or ID.'}
             </p>
           )}
         </div>
@@ -576,7 +592,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             htmlFor="gf-concert"
             className="block text-[11px] uppercase tracking-wider rtl:tracking-normal text-slate-400 font-semibold"
           >
-            {isAr ? 'الحفل المرتبط بالتذاكر' : 'Target Concert'}
+            {isAr ? 'الحفلة المرتبطة بالتذاكر' : 'Target Concert'}
           </label>
           <select
             id="gf-concert"
@@ -587,7 +603,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
           >
             {concerts.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.title} ({c.seatsLeft.toLocaleString()} {isAr ? 'متبقي' : 'left'})
+                {c.title} ({c.seatsLeft.toLocaleString()} {isAr ? 'متاح' : 'left'})
               </option>
             ))}
           </select>
@@ -625,7 +641,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               />
               <span>
                 {isAr
-                  ? 'خصم التذاكر المدفوعة الجديدة من المقاعد المتبقية للحفل'
+                  ? 'اخصم التذاكر المدفوعة الجديدة من التذاكر المتاحة للحفلة'
                   : 'Deduct newly imported paid tickets from concert seats left'}
               </span>
             </label>
@@ -638,7 +654,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
                 className="w-4 h-4 rounded border-white/25 bg-[#08090C] accent-white"
               />
               <span>
-                {isAr ? 'تحديث تلقائي كل ٦٠ ثانية' : 'Auto-refresh every 60s'}
+                {isAr ? 'تحديث تلقائي كل 60 ثانية' : 'Auto-refresh every 60s'}
               </span>
             </label>
           </div>
@@ -652,7 +668,12 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               <SlidersHorizontal className="w-3.5 h-3.5 text-violet-300" />
               <span>
                 {isAr
-                  ? `مطابقة الحقول (${formSchema.questions.length} أسئلة)`
+                  ? `مطابقة الحقول (${formatArabicCount(formSchema.questions.length, {
+                      one: 'سؤال واحد',
+                      singular: 'سؤال',
+                      dual: 'سؤالين',
+                      plural: 'أسئلة',
+                    })})`
                   : `Field Mapping (${formSchema.questions.length} questions)`}
               </span>
               {showMappingEditor ? (
@@ -684,7 +705,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               </p>
               <p className="text-[11px] text-slate-400">
                 {isAr
-                  ? 'تم التعرف التلقائي على أسئلة الفورم. يمكنك مراجعتها أو تعديل أي حقل.'
+                  ? 'اتعرفنا على أسئلة الفورم تلقائي. تقدر تراجعها أو تغيّر أي حقل.'
                   : 'Auto-detected from live Google Form questions. Inspect or override any field below.'}
               </p>
             </div>
@@ -693,7 +714,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               onClick={() => setMapping(autoMapFormQuestions(formSchema.questions))}
               className="text-[11px] text-amber-300 hover:text-amber-200 font-semibold"
             >
-              {isAr ? 'إعادة التعرف التلقائي' : 'Auto-Detect Again'}
+              {isAr ? 'تعرّف تلقائي تاني' : 'Auto-Detect Again'}
             </button>
           </div>
 
@@ -716,7 +737,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
                   }
                   className="w-full px-2.5 py-1.5 rounded-md bg-[#101218] border border-white/15 text-xs text-white focus:outline-none focus:border-white/50"
                 >
-                  <option value="">{isAr ? '— غير مربوط —' : '— Not Mapped —'}</option>
+                  <option value="">{isAr ? '— مش مربوط —' : '— Not Mapped —'}</option>
                   {formSchema.questions.map((q) => (
                     <option key={q.questionId} value={q.questionId}>
                       {q.title}
@@ -744,7 +765,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             </div>
             <div className="rounded-lg bg-[#08090C] border border-emerald-500/25 px-3.5 py-2.5">
               <p className="text-[10px] uppercase tracking-wider rtl:tracking-normal text-emerald-400 font-semibold">
-                {isAr ? 'جديدة جاهزة للاستيراد' : 'New Ready to Import'}
+                {isAr ? 'ردود جديدة جاهزة' : 'New Ready to Import'}
               </p>
               <p className="font-mono-num text-base font-bold text-emerald-300 mt-0.5">
                 {syncResult.newBookings.length.toLocaleString()}
@@ -752,7 +773,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
             </div>
             <div className="rounded-lg bg-[#08090C] border border-white/10 px-3.5 py-2.5">
               <p className="text-[10px] uppercase tracking-wider rtl:tracking-normal text-slate-500 font-semibold">
-                {isAr ? 'تمت مزامنتها مسبقاً' : 'Already Synced'}
+                {isAr ? 'متزامنة قبل كده' : 'Already Synced'}
               </p>
               <p className="font-mono-num text-base font-bold text-slate-300 mt-0.5">
                 {syncResult.alreadySyncedCount.toLocaleString()}
@@ -776,7 +797,12 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               <p className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 {isAr
-                  ? `تم تخطي ${syncResult.skippedRows.length} رد بسبب بيانات ناقصة أو غير صالحة:`
+                  ? `اتخطينا ${formatArabicCount(syncResult.skippedRows.length, {
+                      one: 'رد واحد',
+                      singular: 'رد',
+                      dual: 'ردين',
+                      plural: 'ردود',
+                    })} عشان بياناته ناقصة أو غلط:`
                   : `${syncResult.skippedRows.length} response(s) skipped due to incomplete or invalid fields:`}
               </p>
               {syncResult.skippedRows.slice(0, 15).map((row) => (
@@ -854,7 +880,7 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
                 {syncResult.newBookings.length > 50 && (
                   <div className="px-3 py-2 bg-[#0B0D12] border-t border-white/8 text-[11px] text-slate-400">
                     {isAr
-                      ? `عرض أول ٥٠ رد جديد من إجمالي ${syncResult.newBookings.length}. سيتم استيراد الجميع.`
+                      ? `ظاهر أول 50 رد جديد من إجمالي ${syncResult.newBookings.length}. الكل هيتضاف.`
                       : `Showing first 50 of ${syncResult.newBookings.length} new responses. All will be imported.`}
                   </div>
                 )}
@@ -863,7 +889,17 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-slate-400">
                   {isAr
-                    ? `جاهز لحفظ ${syncResult.newBookings.length} تذكرة جديدة لحفل «${activeConcert.title}» (${syncResult.newTicketsCount} تذكرة).`
+                    ? `جاهز لحفظ ${formatArabicCount(syncResult.newBookings.length, {
+                        one: 'طلب واحد جديد',
+                        singular: 'طلب جديد',
+                        dual: 'طلبين جداد',
+                        plural: 'طلبات جديدة',
+                      })} لحفلة «${activeConcert.title}» (${formatArabicCount(syncResult.newTicketsCount, {
+                        one: 'تذكرة واحدة',
+                        singular: 'تذكرة',
+                        dual: 'تذكرتين',
+                        plural: 'تذاكر',
+                      })}).`
                     : `Ready to save ${syncResult.newBookings.length} new form submission(s) to "${activeConcert.title}" (${syncResult.newTicketsCount} pass(es)).`}
                 </p>
                 <button
@@ -879,10 +915,15 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
                   )}
                   {importing
                     ? isAr
-                      ? 'جارٍ الحفظ في قاعدة البيانات...'
+                      ? 'جاري الحفظ في السيستم...'
                       : 'Importing to Firestore...'
                     : isAr
-                      ? `تأكيد واستيراد ${syncResult.newBookings.length} تذكرة جديدة`
+                      ? `تأكيد واستيراد ${formatArabicCount(syncResult.newBookings.length, {
+                          one: 'تذكرة واحدة جديدة',
+                          singular: 'تذكرة جديدة',
+                          dual: 'تذكرتين جداد',
+                          plural: 'تذاكر جديدة',
+                        })}`
                       : `Confirm & Import ${syncResult.newBookings.length} New Ticket(s)`}
                 </button>
               </div>
@@ -893,10 +934,10 @@ export const GoogleFormSyncPanel: React.FC<GoogleFormSyncPanelProps> = ({
               <span>
                 {syncResult.totalResponses === 0
                   ? isAr
-                    ? 'تم الاتصال بالفورم بنجاح — لا توجد ردود مسجلة في Google Form حتى الآن.'
+                    ? 'اتصلنا بالفورم بنجاح — مفيش ردود متسجلة في Google Form لحد دلوقتي.'
                     : 'Connected to Google Form — no responses have been submitted yet.'
                   : isAr
-                    ? `جميع الردود الصالحة (${syncResult.alreadySyncedCount}) متزامنة بالفعل في الموقع ولا توجد تذاكر جديدة معلّقة.`
+                    ? `كل الردود السليمة (${syncResult.alreadySyncedCount}) متزامنة فعلاً في الموقع ومفيش تذاكر جديدة معلّقة.`
                     : `All ${syncResult.alreadySyncedCount} valid form response(s) are already synced — you are 100% up to date.`}
               </span>
             </div>

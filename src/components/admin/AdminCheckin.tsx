@@ -167,7 +167,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         scanRes.quantity > 1 ? ` ${formatCheckInProgress(scanRes.checkedInCount, scanRes.quantity)}` : '';
       onNotify(
         isAr
-          ? `تم تسجيل دخول ${found.bookingCode}${counterSuffix}.`
+          ? `اتسجل دخول ${found.bookingCode}${counterSuffix}.`
           : `Checked in ${found.bookingCode}${counterSuffix}.`,
       );
     } catch (err) {
@@ -190,12 +190,12 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
           status: 'invalid_not_found',
           isValid: false,
           tone: 'error',
-          verdictBadge: isAr ? 'خطأ في التحقق' : 'VERIFICATION ERROR',
-          headline: isAr ? 'تعذر إتمام تسجيل الدخول' : 'Check-In Failed',
+          verdictBadge: isAr ? 'خطأ في التأكد' : 'VERIFICATION ERROR',
+          headline: isAr ? 'معرفناش نسجّل الدخول' : 'Check-In Failed',
           reason:
             rawMsg === 'PAYMENT_NOT_PAID'
               ? isAr
-                ? 'هذه التذكرة لم يتم تأكيد دفعها بعد.'
+                ? 'التذكرة دي دفعها لسه متأكدش.'
                 : 'This ticket has not been confirmed as paid yet.'
               : localizeKnownMessage(formatFriendlyFirebaseError(err), lang),
           scannedCode: found.bookingCode,
@@ -347,12 +347,12 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
 
     const reader = new FileReader();
     reader.onerror = () => {
-      reportNotFound(isAr ? 'تعذر قراءة ملف الصورة.' : 'Could not read the selected image file.');
+      reportNotFound(isAr ? 'معرفناش نقرا ملف الصورة.' : 'Could not read the selected image file.');
     };
     reader.onload = () => {
       const img = new Image();
       img.onerror = () => {
-        reportNotFound(isAr ? 'ملف الصورة غير صالح أو تالف.' : 'Invalid or corrupted image file.');
+        reportNotFound(isAr ? 'ملف الصورة مش سليم أو بايظ.' : 'Invalid or corrupted image file.');
       };
       img.onload = () => {
         const canvas = document.createElement('canvas');
@@ -466,10 +466,10 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
               status: 'valid_ready',
               isValid: true,
               tone: 'success',
-              verdictBadge: isAr ? 'تم تأكيد الدفع — جاهز للدخول' : 'PAYMENT CONFIRMED — READY',
+              verdictBadge: isAr ? 'اتأكد الدفع — جاهز للدخول' : 'PAYMENT CONFIRMED — READY',
               headline: `${b.customerName} (${b.bookingCode})`,
               reason: isAr
-                ? 'تم تأكيد دفع التذكرة بنجاح وأصبحت صالحة للدخول على البوابة الآن.'
+                ? 'دفع التذكرة اتأكد خلاص وتقدر تدخل بيها على البوابة دلوقتي.'
                 : 'Payment has been confirmed and this ticket is now valid for gate entry.',
               scannedCode: b.bookingCode,
               booking: { ...b, paymentStatus: 'Paid' },
@@ -481,7 +481,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       );
       onNotify(
         isAr
-          ? `تم تأكيد الدفع للكود ${b.bookingCode} وفُتح رمز الـ QR.`
+          ? `اتأكد دفع الحجز ${b.bookingCode} والـ QR اتفتح.`
           : `Payment confirmed for ${b.bookingCode}. QR unlocked.`,
       );
     } catch (err) {
@@ -501,7 +501,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       if (!reverted) {
         onNotify(
           isAr
-            ? `الحجز ${b.bookingCode} بالفعل بانتظار مراجعة التحويل.`
+            ? `الحجز ${b.bookingCode} بالفعل قيد مراجعة الدفع.`
             : `Booking ${b.bookingCode} is already pending verification.`,
         );
         return;
@@ -515,10 +515,10 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       onNotify(
         hadCheckIns
           ? isAr
-            ? `تم التراجع عن الدفع وتسجيل الدخول للكود ${b.bookingCode} وإخفاء رمز الـ QR عن العميل مع الاحتفاظ بالحجز.`
+            ? `اتلغى تأكيد الدفع والدخول للحجز ${b.bookingCode} واتقفل الـ QR عند العميل بس الحجز لسه موجود.`
             : `Undid payment & check-in for ${b.bookingCode}. Fan QR is now hidden while keeping their ticket.`
           : isAr
-            ? `تم التراجع عن تأكيد الدفع للكود ${b.bookingCode} وإخفاء رمز الـ QR عن العميل مع الاحتفاظ بالحجز.`
+            ? `اتلغى تأكيد الدفع للحجز ${b.bookingCode} واتقفل الـ QR عند العميل بس الحجز لسه موجود.`
             : `Payment confirmation undone for ${b.bookingCode}. Fan QR is now hidden while keeping their ticket.`,
       );
     } catch (err) {
@@ -545,7 +545,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         scanRes.quantity > 1 ? ` ${formatCheckInProgress(scanRes.checkedInCount, scanRes.quantity)}` : '';
       onNotify(
         isAr
-          ? `تم تأكيد الدفع وتسجيل دخول ${b.bookingCode}${counterSuffix}.`
+          ? `اتأكد الدفع واتسجل دخول ${b.bookingCode}${counterSuffix}.`
           : `Confirmed payment and admitted ${b.bookingCode}${counterSuffix}.`,
       );
     } catch (err) {
@@ -574,7 +574,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
           scanRes.quantity > 1 ? ` ${formatCheckInProgress(scanRes.checkedInCount, scanRes.quantity)}` : '';
         onNotify(
           isAr
-            ? `تم تسجيل دخول ${b.bookingCode}${counterSuffix}.`
+            ? `اتسجل دخول ${b.bookingCode}${counterSuffix}.`
             : `Checked in ${b.bookingCode}${counterSuffix}.`,
         );
       } else {
@@ -588,16 +588,16 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
                 isValid: true,
                 tone: 'warn',
                 verdictBadge: isAr
-                  ? `تم التراجع عن الدخول${counterSuffix}`
+                  ? `اتلغى الدخول${counterSuffix}`
                   : `CHECK-IN REVERTED${counterSuffix}`,
                 headline: `${b.customerName} (${b.bookingCode})`,
                 reason:
                   undoRes.quantity > 1
                     ? isAr
-                      ? `تم التراجع عن دخول واحد. العداد الحالي ${formatCheckInProgress(undoRes.checkedInCount, undoRes.quantity)} ويمكن مسح التذكرة مجدداً.`
+                      ? `اتلغى دخول فرد واحد. العدّاد دلوقتي ${formatCheckInProgress(undoRes.checkedInCount, undoRes.quantity)} وتقدر تعمل اسكان للتذكرة تاني.`
                       : `Reverted 1 entry. Current scan count is ${formatCheckInProgress(undoRes.checkedInCount, undoRes.quantity)} and this pass can be scanned again.`
                     : isAr
-                      ? 'تم التراجع عن تسجيل دخول هذه التذكرة ويمكن مسحها مجدداً.'
+                      ? 'اتلغى دخول التذكرة دي وتقدر تعملها اسكان تاني.'
                       : 'Check-in status was reverted; this ticket can be scanned again.',
                 scannedCode: b.bookingCode,
                 booking: {
@@ -614,7 +614,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         );
         onNotify(
           isAr
-            ? `تم التراجع عن تسجيل دخول ${b.bookingCode}${counterSuffix}.`
+            ? `اتلغى دخول ${b.bookingCode}${counterSuffix}.`
             : `Reverted check-in for ${b.bookingCode}${counterSuffix}.`,
         );
       }
@@ -626,7 +626,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
         const counterSuffix = total > 1 ? ` ${formatCheckInProgress(total, total)}` : '';
         onNotify(
           isAr
-            ? `التذكرة ${b.bookingCode}${counterSuffix} تم استخدامها بالكامل على جهاز آخر.`
+            ? `التذكرة ${b.bookingCode}${counterSuffix} اتستخدمت بالكامل على جهاز تاني.`
             : `Ticket ${b.bookingCode}${counterSuffix} was already fully checked in on another device.`,
         );
       } else {
@@ -644,7 +644,7 @@ export const AdminCheckin: React.FC<AdminCheckinProps> = ({
       await adminDeleteBooking(b, actor);
       setConfirmDeleteCode(null);
       setScanResult((prev) => (prev?.booking?.bookingCode === b.bookingCode ? null : prev));
-      onNotify(isAr ? `تم حذف الحجز ${b.bookingCode}.` : `Deleted booking ${b.bookingCode}.`);
+      onNotify(isAr ? `اتمسح الحجز ${b.bookingCode}.` : `Deleted booking ${b.bookingCode}.`);
     } catch (err) {
       onNotify(localizeKnownMessage(formatFriendlyFirebaseError(err), lang));
     } finally {

@@ -50,6 +50,8 @@ import { useLanguage } from '../i18n/LanguageContext';
 import {
   buildPaymentMethodCopy,
   formatCurrencyEgp,
+  formatOrderSummaryLabel,
+  formatReserveButtonLabel,
   getGenreLabel,
   getTierCopy,
   localizeKnownMessage,
@@ -105,6 +107,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [savingPaymentNumbers, setSavingPaymentNumbers] = useState(false);
 
   const concertId = concert?.id ?? null;
+  const latestIdentityRef = useRef({
+    displayName: '',
+    mobile: '',
+    email: '',
+  });
+  latestIdentityRef.current = {
+    displayName: profile?.displayName || user?.displayName || '',
+    mobile: profile?.mobile || '',
+    email: profile?.email || user?.email || '',
+  };
 
   useEffect(() => {
     if (concertId) {
@@ -118,23 +130,26 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setErrorMsg('');
       setEditingPaymentNumbers(false);
       setPaymentEditorError('');
-      setCustomerName(profile?.displayName || user?.displayName || '');
-      setCustomerMobile(profile?.mobile || '');
-      setCustomerEmail(profile?.email || user?.email || '');
+      setCustomerName(latestIdentityRef.current.displayName);
+      setCustomerMobile(latestIdentityRef.current.mobile);
+      setCustomerEmail(latestIdentityRef.current.email);
     }
   }, [concertId]);
 
   // Prefill holder details if user signs in or profile loads while modal is open (without overwriting edits)
   useEffect(() => {
     if (!concertId) return;
-    if (!customerName && (profile?.displayName || user?.displayName)) {
-      setCustomerName(profile?.displayName || user?.displayName || '');
+    const nextName = profile?.displayName || user?.displayName || '';
+    const nextMobile = profile?.mobile || '';
+    const nextEmail = profile?.email || user?.email || '';
+    if (nextName) {
+      setCustomerName((prev) => prev || nextName);
     }
-    if (!customerMobile && profile?.mobile) {
-      setCustomerMobile(profile.mobile);
+    if (nextMobile) {
+      setCustomerMobile((prev) => prev || nextMobile);
     }
-    if (!customerEmail && (profile?.email || user?.email)) {
-      setCustomerEmail(profile?.email || user?.email || '');
+    if (nextEmail) {
+      setCustomerEmail((prev) => prev || nextEmail);
     }
   }, [concertId, user, profile]);
 
@@ -349,7 +364,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 border-b border-white/10 flex items-start justify-between gap-4 shrink-0">
           <div className="space-y-1">
-            <p className="text-[11px] font-mono-num uppercase tracking-[0.16em] text-neutral-400 font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.16em] rtl:tracking-normal text-neutral-400 font-semibold">
               {getGenreLabel(concert.genre, lang)}
               {soldOut ? ` · ${t.soldOut}` : ''}
             </p>
@@ -885,10 +900,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <div className="px-6 py-4 border-t border-white/12 bg-[#0B0D12] shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span>
-                    {totals.quantity}x {selectedTierLabel}{' '}
-                    {totals.quantity > 1 ? t.passesWord : t.passWord}
-                  </span>
+                  <span>{formatOrderSummaryLabel(totals.quantity, selectedTierLabel, lang)}</span>
                   {totals.discountEgp > 0 && (
                     <span className="font-modern-price text-emerald-400 font-semibold" dir="ltr">
                       (-{formatCurrencyEgp(totals.discountEgp, lang)} {totals.promoResult.code})
@@ -912,9 +924,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     ? t.verifyToReserve
                     : submitting
                       ? t.submitting
-                      : `${t.reserveAction} ${totals.quantity} ${selectedTierLabel} ${
-                          totals.quantity > 1 ? t.passesWord : t.passWord
-                        }`}
+                      : formatReserveButtonLabel(totals.quantity, selectedTierLabel, lang)}
               </button>
             </div>
           </form>

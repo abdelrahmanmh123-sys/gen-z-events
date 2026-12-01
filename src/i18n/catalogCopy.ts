@@ -26,6 +26,63 @@ export function formatCurrencyEgp(amount: number, lang: Language): string {
   return lang === 'ar' ? `${formatted} ج.م` : `${formatted} EGP`;
 }
 
+/**
+ * Formats natural Egyptian Arabic singular / dual / plural (3-10) / 11+ noun phrases
+ * using unified Western numerals (1, 2, 3).
+ */
+export function formatArabicCount(
+  count: number,
+  forms: { one?: string; singular: string; dual: string; plural: string },
+): string {
+  const n = Math.max(0, Math.floor(count));
+  if (n === 1) return forms.one ?? forms.singular;
+  if (n === 2) return forms.dual;
+  if (n >= 3 && n <= 10) return `${n} ${forms.plural}`;
+  return `${n} ${forms.singular}`;
+}
+
+/**
+ * Builds a grammatically natural order summary label for BookingModal & WhatsApp messages.
+ * Examples:
+ * - EN: "1x Gold Pass" / "2x Gold Passes"
+ * - AR: "تذكرة جولد (Gold)" / "تذكرتين جولد (Gold)" / "3 تذاكر جولد (Gold)" / "11 تذكرة جولد (Gold)"
+ */
+export function formatOrderSummaryLabel(
+  quantity: number,
+  tierLabel: string,
+  lang: Language,
+): string {
+  const qty = Math.max(1, Math.floor(quantity || 1));
+  if (lang === 'en') {
+    return `${qty}x ${tierLabel} ${qty > 1 ? 'Passes' : 'Pass'}`;
+  }
+  const qtyLabel = formatArabicCount(qty, {
+    one: 'تذكرة',
+    singular: 'تذكرة',
+    dual: 'تذكرتين',
+    plural: 'تذاكر',
+  });
+  return `${qtyLabel} ${tierLabel}`;
+}
+
+/**
+ * Builds a grammatically natural primary booking CTA label.
+ * Examples:
+ * - EN: "Reserve 1 Gold Pass" / "Reserve 2 Gold Passes"
+ * - AR: "احجز تذكرة جولد (Gold)" / "احجز تذكرتين جولد (Gold)" / "احجز 3 تذاكر جولد (Gold)"
+ */
+export function formatReserveButtonLabel(
+  quantity: number,
+  tierLabel: string,
+  lang: Language,
+): string {
+  const qty = Math.max(1, Math.floor(quantity || 1));
+  if (lang === 'en') {
+    return `Reserve ${qty} ${tierLabel} ${qty > 1 ? 'Passes' : 'Pass'}`;
+  }
+  return `احجز ${formatOrderSummaryLabel(qty, tierLabel, 'ar')}`;
+}
+
 export const TIER_COPY: Record<
   Language,
   Record<TierId, { name: string; perk: string; compareLead: string; details: string }>
@@ -66,28 +123,28 @@ export const TIER_COPY: Record<
       perk: 'أرضية الملعب · رؤية واضحة للمسرح',
       compareLead: '',
       details:
-        'استمتع بأجواء الحفلة في أرضية الملعب برؤية واضحة للمسرح، وبوابات دخول وخروج منظمة',
+        'عيش أجواء الحفلة على أرضية الملعب برؤية واضحة للمسرح، مع بوابات دخول وخروج منظمة.',
     },
     Gold: {
       name: 'جولد (Gold)',
-      perk: 'في نص الملعب · رؤية وصوت أوضح',
+      perk: 'نص الملعب · رؤية وصوت أوضح',
       compareLead: '',
       details:
-        'في نص الملعب - مكانك في المنطقة الوسطى قريب من المسرح برؤية وصوت أوضح، وسط تنظيم كامل وحواجز آمنة تفصل بين المناطق.',
+        'مكانك في المنطقة اللي في النص قريب من المسرح برؤية وصوت أوضح، وتنظيم كامل وحواجز أمان بتفصل بين المناطق.',
     },
     VIP: {
       name: 'فان بيت (Fan Pit)',
       perk: 'قدام المسرح على طول',
       compareLead: 'قدام المسرح على طول',
       details:
-        'أقرب نقطة للمسرح عشان تعيش كل لحظة وتتفاعل مع الحفلة من أول صف',
+        'أقرب مكان للمسرح عشان تعيش كل لحظة وتتفاعل مع الحفلة من أول صف.',
     },
     Lounge: {
       name: 'لاونج (Lounge)',
-      perk: 'بجوار المسرح · خصوصية كاملة',
+      perk: 'جنب المسرح · خصوصية كاملة',
       compareLead: '',
       details:
-        'مساحة مميزة على جانبي المنطقة الأمامية بجوار المسرح، تجمع بين القرب من المسرح والخصوصية الكاملة بعيداً عن الزحمة.',
+        'مساحة مميزة على يمين وشمال المسرح، بتجمع بين إنك قريب من المسرح وليك خصوصية كاملة بعيد عن الزحمة.',
     },
   },
 };
@@ -117,15 +174,15 @@ export const PAYMENT_COPY: Record<
   ar: {
     InstaPay: {
       label: 'إنستاباي (InstaPay)',
-      sub: 'تحويل بنكي فوري أو عبر عنوان الدفع',
+      sub: 'تحويل بنكي فوري أو عبر إنستاباي (IPA)',
       destination: PAYMENT_PHONE_NUMBER,
-      instructions: `حوّل إجمالي المبلغ عبر إنستاباي إلى الرقم \u2066${PAYMENT_PHONE_NUMBER}\u2069 ثم أدخل رقم مرجع التحويل أو رقم هاتف المُرسِل بالأسفل.`,
+      instructions: `حوّل المبلغ كله على إنستاباي لرقم \u2066${PAYMENT_PHONE_NUMBER}\u2069، وبعدها اكتب رقم العملية أو الموبايل اللي حوّلت منه تحت.`,
     },
     'Mobile Wallets': {
       label: 'المحافظ الإلكترونية',
       sub: 'فودافون كاش، أورنج، اتصالات، WE Pay',
       destination: PAYMENT_PHONE_NUMBER,
-      instructions: `أرسل إجمالي المبلغ من أي محفظة إلكترونية في مصر إلى الرقم \u2066${PAYMENT_PHONE_NUMBER}\u2069 ثم أدخل رقم مرجع الرسالة أو رقم المحفظة بالأسفل.`,
+      instructions: `ابعت المبلغ كله من فودافون كاش أو أي محفظة إلكترونية في مصر لرقم \u2066${PAYMENT_PHONE_NUMBER}\u2069، وبعدها اكتب رقم العملية من الرسالة أو رقم المحفظة تحت.`,
     },
   },
 };
@@ -143,8 +200,8 @@ export function buildPaymentMethodCopy(
   if (lang === 'ar') {
     const instructions =
       method === 'InstaPay'
-        ? `حوّل إجمالي المبلغ عبر إنستاباي إلى \u2066${destination}\u2069 ثم أدخل رقم مرجع التحويل أو رقم هاتف المُرسِل بالأسفل.`
-        : `أرسل إجمالي المبلغ من فودافون كاش أو أي محفظة إلكترونية في مصر إلى الرقم \u2066${destination}\u2069 ثم أدخل رقم مرجع الرسالة أو رقم المحفظة بالأسفل.`;
+        ? `حوّل المبلغ كله على إنستاباي لـ \u2066${destination}\u2069، وبعدها اكتب رقم العملية أو الموبايل اللي حوّلت منه تحت.`
+        : `ابعت المبلغ كله من فودافون كاش أو أي محفظة إلكترونية في مصر لرقم \u2066${destination}\u2069، وبعدها اكتب رقم العملية من الرسالة أو رقم المحفظة تحت.`;
     return {
       ...base,
       destination,
@@ -170,7 +227,7 @@ export function buildFooterSubtitle(
   const instapayDest = paymentConfig?.instapayNumber?.trim() || PAYMENT_PHONE_NUMBER;
   const walletDest = paymentConfig?.walletNumber?.trim() || PAYMENT_PHONE_NUMBER;
   if (lang === 'ar') {
-    return `إنستاباي: \u2066${instapayDest}\u2069 · فودافون كاش والمحافظ: \u2066${walletDest}\u2069 · حفلات صعيد مصر المباشرة`;
+    return `إنستاباي: \u2066${instapayDest}\u2069 · فودافون كاش والمحافظ: \u2066${walletDest}\u2069 · حفلات لايف في صعيد مصر`;
   }
   return `InstaPay: ${instapayDest} · Vodafone Cash & Wallets: ${walletDest} · Upper Egypt Live Productions`;
 }
@@ -211,31 +268,31 @@ export const TICKET_ENTRY_TERMS: Record<
   },
   ar: {
     title: 'شروط وتعليمات الدخول',
-    subtitle: 'TERMS & CONDITIONS',
+    subtitle: 'قواعد وتعليمات البوابة',
     items: [
       {
-        number: '١',
-        text: 'التذكرة صالحة لدخول فرد واحد فقط ولمرة واحدة (يُمنع الخروج والعودة).',
+        number: '1',
+        text: 'التذكرة لفرد واحد بس ولدخول مرة واحدة (مينفعش تخرج وترجع تاني).',
       },
       {
-        number: '٢',
-        text: 'يُرجى الحضور قبل موعد الحفل بساعة لتجنب الزحام عند البوابات.',
+        number: '2',
+        text: 'ياريت تيجي قبل ميعاد الحفلة بساعة عشان متقفش في زحمة البوابات.',
       },
       {
-        number: '٣',
-        text: 'التذكرة المباعة لا تُرد ولا تُستبدل إلا في حال إلغاء الحفل من قِبل المنظمين.',
+        number: '3',
+        text: 'التذكرة بعد الشراء مبتترجعش ولا بتتبدل، إلا لو الحفلة اتلغت من المنظمين.',
       },
       {
-        number: '٤',
-        text: 'يُمنع منعاً باتاً دخول المأكولات والمشروبات، الألعاب النارية، الليزر، أو أي أدوات حادة.',
+        number: '4',
+        text: 'ممنوع تماماً دخول الأكل والشرب، الألعاب النارية، الليزر، أو أي أدوات حادة.',
       },
       {
-        number: '٥',
-        text: 'يُرجى الحفاظ على التذكرة بحالة جيدة؛ التذكرة التالفة أو المقطوعة تعتبر لاغية.',
+        number: '5',
+        text: 'حافظ على تذكرتك سليمة؛ أي تذكرة مقطوعة أو مش واضحة بتعتبر لاغية.',
       },
       {
-        number: '٦',
-        text: 'إدارة الحفل غير مسؤولة عن فقدان المتعلقات الشخصية، وتحتفظ بحق إخراج أي شخص يثير الشغب دون استرداد قيمة التذكرة.',
+        number: '6',
+        text: 'إدارة الحفلة مش مسؤولة عن ضياع أي حاجة شخصية، وليها الحق تخرج أي شخص يعمل شغب من غير استرجاع التذكرة.',
       },
     ],
   },
@@ -250,12 +307,12 @@ export function getPaymentMethodLabel(method: PaymentMethodId, lang: Language): 
 
 const GENRE_AR_MAP: Record<string, string> = {
   All: 'الكل',
-  'Indie Pop / Rap': 'إندي بوب / راب',
+  'Indie Pop / Rap': 'بوب / راب',
   'Electronic / Indie': 'إلكترونيك / إندي',
-  'Acoustic / Fusion': 'أكوستيك / فيوجن',
+  'Acoustic / Fusion': 'أكوستيك / لايف باند',
   'Alternative Rock': 'روك بديل',
   'Hip-Hop / Pop': 'هيب هوب / بوب',
-  'Shaabi / Urban': 'شعبي / إيربان',
+  'Shaabi / Urban': 'شعبي / مهرجانات',
 };
 
 export function getGenreLabel(genre: string, lang: Language): string {
@@ -290,22 +347,22 @@ export const AUDIT_ACTION_LABELS: Record<Language, Record<AuditAction, string>> 
   },
   ar: {
     payment_confirmed: 'تأكيد دفع',
-    payment_undone: 'تراجع عن الدفع',
+    payment_undone: 'إلغاء تأكيد الدفع',
     payment_confirmed_checkin: 'تأكيد دفع + دخول',
-    checkin: 'تسجيل دخول بوابة',
+    checkin: 'دخول البوابة',
     checkin_undone: 'تراجع عن الدخول',
     booking_deleted: 'حذف حجز',
     offline_sale_created: 'بيع أوفلاين',
     offline_import: 'استيراد أوفلاين جماعي',
-    concert_created: 'إنشاء حفل',
-    concert_updated: 'تعديل حفل',
-    concert_deleted: 'حذف حفل',
+    concert_created: 'إضافة حفلة',
+    concert_updated: 'تعديل حفلة',
+    concert_deleted: 'حذف حفلة',
     promo_saved: 'حفظ كود خصم',
     promo_toggled: 'تغيير حالة كود خصم',
     promo_deleted: 'حذف كود خصم',
-    staff_saved: 'تفويض عضو فريق',
-    staff_removed: 'إلغاء صلاحية عضو',
-    payment_numbers_updated: 'تحديث أرقام الدفع',
+    staff_saved: 'إضافة عضو للفريق',
+    staff_removed: 'إزالة عضو من الفريق',
+    payment_numbers_updated: 'تحديث أرقام التحويل',
   },
 };
 
@@ -314,14 +371,14 @@ export function getAuditActionLabel(action: AuditAction, lang: Language): string
 }
 
 export const SWATCH_NAME_AR: Record<string, string> = {
-  'Slate Silver': 'فضي معدني',
-  'Pure Ice': 'ثلجي ناصع',
-  'Amber Gold': 'ذهبي كهرماني',
-  'Sunset Orange': 'برتقالي غروب',
-  'Stage Rose': 'وردي مسرحي',
-  'Electric Violet': 'بنفسجي كهربائي',
-  'Nile Cyan': 'سماوي نيلي',
-  'Emerald Mint': 'زمردي نعناعي',
+  'Slate Silver': 'سيلفر',
+  'Pure Ice': 'أبيض تلجي',
+  'Amber Gold': 'دهبي',
+  'Sunset Orange': 'برتقالي غامق',
+  'Stage Rose': 'بينك',
+  'Electric Violet': 'موف',
+  'Nile Cyan': 'سماوي',
+  'Emerald Mint': 'أخضر نعناعي',
 };
 
 export function getSwatchName(name: string, lang: Language): string {

@@ -1,4 +1,5 @@
 import { PAYMENT_WHATSAPP_NUMBER } from '../data/defaults';
+import { formatOrderSummaryLabel } from '../i18n/translations';
 import type { Booking, TierId } from '../types';
 
 export type TicketDesignKey = 'silver' | 'gold' | 'vip' | 'lounge';
@@ -197,17 +198,17 @@ export function buildTicketReceiptWhatsAppUrl(
   const lines =
     lang === 'ar'
       ? [
-          isPaid ? 'تذكرة Gen Z Events الإلكترونية' : 'إرسال إيصال دفع — Gen Z Events',
+          isPaid ? 'تذكرة Gen Z Events الإلكترونية' : 'إيصال دفع تذكرة — Gen Z Events',
           `كود الحجز: ${booking.bookingCode}`,
           `الاسم: ${booking.customerName}`,
           `الموبايل: ${booking.customerMobile}`,
-          `الحفل: ${booking.concertTitle}`,
-          `الموعد: ${booking.concertDate} · ${booking.concertTime}`,
+          `الحفلة: ${booking.concertTitle}`,
+          `الميعاد: ${booking.concertDate} · ${booking.concertTime}`,
           `المكان: ${booking.concertVenue}`,
-          `الفئة: ${booking.quantity}x ${tierLabel} (${totalFormatted})`,
-          `طريقة الدفع: ${paymentMethodLabel}${booking.transferRef ? ` · المرجع: ${booking.transferRef}` : ''}`,
+          `الفئة: ${formatOrderSummaryLabel(booking.quantity, tierLabel, 'ar')} (${totalFormatted})`,
+          `طريقة التحويل: ${paymentMethodLabel}${booking.transferRef ? ` · رقم العملية: ${booking.transferRef}` : ''}`,
           `الحالة: ${statusText}`,
-          ...(isPaid ? [] : ['', 'مرفق إيصال الدفع لمراجعة وتأكيد الحجز.']),
+          ...(isPaid ? [] : ['', 'بعتلك صورة إيصال التحويل عشان تراجعوا وتأكدوا الحجز.']),
         ]
       : [
           isPaid ? 'Gen Z Events E-Pass' : 'Gen Z Events — Payment Receipt',

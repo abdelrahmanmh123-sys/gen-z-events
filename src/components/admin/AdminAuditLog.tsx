@@ -121,7 +121,7 @@ export const AdminAuditLog: React.FC<AdminAuditLogProps> = ({
     );
     onNotify(
       isAr
-        ? `تم تصدير ${filteredLogs.length} سجل نشاط إلى ملف CSV.`
+        ? `اتصدّر ${filteredLogs.length} سجل نشاط لملف CSV.`
         : `Exported ${filteredLogs.length} audit log entries to CSV.`,
     );
   };

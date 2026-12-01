@@ -72,7 +72,7 @@ export default function App() {
   const { lang, t } = useLanguage();
   // Auth & Role State
   const [user, setUser] = useState<User | null>(null);
-  const [authRevision, setAuthRevision] = useState(0);
+  const [, setAuthRevision] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [adminMember, setAdminMember] = useState<AdminMember | null>(null);
@@ -143,27 +143,30 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  const userUid = user?.uid ?? null;
+  const userEmailLower = (user?.email || '').trim().toLowerCase();
+  const isAdminCandidate = isEmailVerifiedAdminCandidate(user);
+
   // 1b. Live Staff Role & Access Subscription (instantly reflects promotions, demotions, or revocations)
   useEffect(() => {
-    if (!authReady || !user || !isEmailVerifiedAdminCandidate(user)) {
+    if (!authReady || !isAdminCandidate || !userEmailLower) {
       setAdminMember(null);
       setAdminPortalOpen(false);
       return;
     }
 
-    const lowerEmail = (user.email || '').trim().toLowerCase();
-    if (lowerEmail === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
+    if (userEmailLower === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
       setAdminMember({
-        id: emailToDocId(lowerEmail),
+        id: emailToDocId(userEmailLower),
         name: 'Lead Organizer',
-        email: lowerEmail,
+        email: userEmailLower,
         role: 'Super Admin',
         addedBy: 'System',
       });
       return;
     }
 
-    const adminDocId = emailToDocId(lowerEmail);
+    const adminDocId = emailToDocId(userEmailLower);
     if (adminDocId.length < 2 || adminDocId.length > 128) {
       setAdminMember(null);
       setAdminPortalOpen(false);
@@ -181,7 +184,7 @@ export default function App() {
             setAdminPortalOpen(false);
             showToast(
               langRef.current === 'ar'
-                ? 'تم تحديث أو إلغاء صلاحية الوصول إلى لوحة الإدارة.'
+                ? 'صلاحياتك في لوحة الإدارة اتعدلت أو اتلغت.'
                 : 'Your Staff Portal access was revoked.',
             );
           }
@@ -197,7 +200,7 @@ export default function App() {
     );
 
     return () => unsubAdminRole();
-  }, [authReady, user?.uid, user?.email, user?.emailVerified, authRevision, showToast]);
+  }, [authReady, isAdminCandidate, userEmailLower, showToast]);
 
   const handleUserMutated = useCallback(() => {
     setUser(auth.currentUser);
@@ -274,14 +277,14 @@ export default function App() {
   const profileAutoCreateAttemptedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!authReady || !user || !isVerifiedUser) {
+    if (!authReady || !userUid || !isVerifiedUser) {
       setProfile(null);
       setUserBookings([]);
       profileAutoCreateAttemptedRef.current = null;
       return;
     }
 
-    const uid = user.uid;
+    const uid = userUid;
     const userRef = doc(db, 'users', uid);
     const unsubProfile = onSnapshot(
       userRef,
@@ -347,7 +350,7 @@ export default function App() {
       unsubProfile();
       unsubBookings();
     };
-  }, [authReady, user?.uid, isVerifiedUser, authRevision]);
+  }, [authReady, userUid, isVerifiedUser]);
 
   // 5. Verified Admin Listeners (only active when Admin Portal is open)
   const adminDisplayNameRef = useRef('');
@@ -576,10 +579,8 @@ export default function App() {
     }
   };
 
-  const displayName = useMemo(
-    () => profile?.displayName || auth.currentUser?.displayName || user?.displayName || '',
-    [profile?.displayName, user?.displayName, authRevision],
-  );
+  const displayName =
+    profile?.displayName || auth.currentUser?.displayName || user?.displayName || '';
   const isSuperAdmin = Boolean(adminMember?.role === 'Super Admin' && user?.emailVerified);
 
   // Full-screen Staff Command Center Mode (lazy-loaded strictly for verified staff)
@@ -636,7 +637,7 @@ export default function App() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-white focus:text-[#08090C] focus:text-xs focus:font-bold focus:shadow-xl"
       >
-        {lang === 'ar' ? 'الانتقال إلى المحتوى الرئيسي' : 'Skip to main content'}
+        {lang === 'ar' ? 'روح للمحتوى الرئيسي' : 'Skip to main content'}
       </a>
       <Header
         user={user}

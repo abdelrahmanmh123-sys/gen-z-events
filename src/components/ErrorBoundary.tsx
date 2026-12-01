@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
-import { translations } from '../i18n/translations';
+import { localizeKnownMessage, translations } from '../i18n/translations';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -38,6 +38,10 @@ export class ErrorBoundary extends React.Component<
       const lang =
         typeof document !== 'undefined' && document.documentElement.lang === 'ar' ? 'ar' : 'en';
       const dict = translations[lang];
+      const localizedMessage =
+        this.state.message === 'An unexpected error occurred.'
+          ? dict.errorUnexpected
+          : localizeKnownMessage(this.state.message, lang);
       return (
         <div
           dir={lang === 'ar' ? 'rtl' : 'ltr'}
@@ -48,7 +52,7 @@ export class ErrorBoundary extends React.Component<
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <h2 className="text-lg font-display font-bold text-white">{dict.errorTitle}</h2>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed break-words">{this.state.message}</p>
+            <p className="text-sm text-slate-300 leading-relaxed break-words">{localizedMessage}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}

@@ -61,7 +61,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     setLounge(String(suggested.Lounge));
     onNotify(
       isAr
-        ? 'تم تطبيق الأسعار المقترحة لجميع الفئات بناءً على سعر سيلفر.'
+        ? 'اتطبّقت الأسعار المقترحة لكل الفئات على أساس سعر سيلفر.'
         : 'Applied suggested tier pricing from Silver base.',
     );
   };
@@ -81,7 +81,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     setHexDrafts({ ...DEFAULT_TIER_COLORS });
     onNotify(
       isAr
-        ? 'تمت إعادة ألوان فئات التذاكر إلى الألوان الافتراضية.'
+        ? 'ألوان فئات التذاكر رجعت للألوان الأصلية.'
         : 'Reset ticket category colors to default palette.',
     );
   };
@@ -92,13 +92,13 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     try {
       const compressed = await compressPosterImage(file);
       setPosterUrl(compressed);
-      onNotify(isAr ? 'تم ضغط صورة البوستر وتجهيزها.' : 'Poster image compressed and ready.');
+      onNotify(isAr ? 'صورة البوستر اتضغطت وجاهزة.' : 'Poster image compressed and ready.');
     } catch (err) {
       onNotify(
         err instanceof Error
-          ? err.message
+          ? localizeKnownMessage(err.message, lang)
           : isAr
-            ? 'تعذر ضغط صورة البوستر.'
+            ? 'معرفناش نضغط صورة البوستر.'
             : 'Failed to compress poster.',
       );
     }
@@ -118,7 +118,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     ) {
       onNotify(
         isAr
-          ? 'يرجى استكمال اسم الحفل والفنان والمكان والتصنيف والوصف.'
+          ? 'كمّل اسم الحفلة والفنان والمكان والتصنيف والوصف الأول.'
           : 'Please complete title, artist, venue, genre, and description.',
       );
       return;
@@ -127,7 +127,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     if (!scheduleCheck.valid) {
       onNotify(
         isAr
-          ? 'يرجى اختيار تاريخ ووقت بداية صحيحين للحفل.'
+          ? 'اختار تاريخ ووقت بداية صح للحفلة.'
           : 'Please pick a valid event date and start time.',
       );
       return;
@@ -137,7 +137,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     if (trimmedPoster.length > MAX_POSTER_DATA_URL_LENGTH) {
       onNotify(
         isAr
-          ? 'حجم صورة البوستر أو الرابط كبير جداً. يرجى رفع صورة أصغر أو رابط HTTPS أقصر.'
+          ? 'حجم صورة البوستر أو اللينك كبير أوي. ارفع صورة أصغر أو حط رابط HTTPS أقصر.'
           : 'Poster image or URL is too large. Please upload a smaller image or shorter HTTPS link.',
       );
       return;
@@ -145,7 +145,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     if (trimmedPoster.length > 0 && !isSafeImageUrl(trimmedPoster)) {
       onNotify(
         isAr
-          ? 'يجب أن يبدأ رابط البوستر بـ https:// أو استخدام زر رفع صورة (JPG/PNG/WebP).'
+          ? 'لينك البوستر لازم يبدأ بـ https:// أو استخدم زرار رفع صورة (JPG/PNG/WebP).'
           : 'Poster URL must start with https:// or use Upload Image (JPG/PNG/WebP).',
       );
       return;
@@ -155,7 +155,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     if (!seatsParsed.valid) {
       onNotify(
         isAr
-          ? 'يجب أن تكون السعة الإجمالية عدداً صحيحاً بين 1 و 50,000.'
+          ? 'إجمالي التذاكر لازم يكون رقم صحيح بين 1 و 50,000.'
           : 'Total capacity must be a whole number between 1 and 50,000.',
       );
       return;
@@ -167,7 +167,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
     if (!silverParsed.valid || !goldParsed.valid || !vipParsed.valid || !loungeParsed.valid) {
       onNotify(
         isAr
-          ? 'يجب أن تكون أسعار جميع الفئات أعداداً صحيحة بين 0 و 100,000 ج.م.'
+          ? 'أسعار كل الفئات لازم تكون أرقام صحيحة بين 0 و 100,000 ج.م.'
           : 'All tier prices must be valid whole numbers between 0 and 100,000 EGP.',
       );
       return;
@@ -179,7 +179,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
       if (!colorCheck.valid || !colorCheck.normalized) {
         onNotify(
           isAr
-            ? 'يرجى تصحيح أكواد الألوان (Hex) غير الصالحة قبل النشر.'
+            ? 'صلّح أكواد الألوان (Hex) الغلط الأول قبل النشر.'
             : colorCheck.error || 'Please fix invalid hex colors before publishing.',
         );
         return;
@@ -229,7 +229,7 @@ export const AdminSchedule: React.FC<AdminScheduleProps> = ({
       setHexDrafts({ ...DEFAULT_TIER_COLORS });
       onNotify(
         isAr
-          ? `تم نشر حفل «${cleanTitle}» في جدول حفلات قنا المباشر.`
+          ? `حفلة «${cleanTitle}» نزلت لايف في جدول حفلات قنا.`
           : `Published "${cleanTitle}" to the live Qena lineup.`,
       );
       onCreated();

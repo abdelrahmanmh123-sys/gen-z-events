@@ -167,10 +167,17 @@ describe('Staff Global Quick Search (Ctrl+K) — Ranking, RBAC & WhatsApp Suite'
     assert.ok(decodeURIComponent(paidUrlEn!).includes('GZ-RDY002'));
     assert.ok(decodeURIComponent(paidUrlEn!).includes('confirmed'));
 
+    const paidUrlAr = buildStaffWhatsAppBookingUrl(
+      { ...SAMPLE_BOOKINGS[1], tier: 'VIP', quantity: 2 },
+      'ar',
+    );
+    assert.ok(paidUrlAr?.startsWith('https://wa.me/201122334455?text='));
+    assert.ok(decodeURIComponent(paidUrlAr!).includes('تذكرتين فان بيت (Fan Pit)'));
+
     const pendingUrlAr = buildStaffWhatsAppBookingUrl(SAMPLE_BOOKINGS[0], 'ar');
     assert.ok(pendingUrlAr?.startsWith('https://wa.me/201099887766?text='));
     assert.ok(decodeURIComponent(pendingUrlAr!).includes('GZ-PAY001'));
-    assert.ok(decodeURIComponent(pendingUrlAr!).includes('إيصال التحويل'));
+    assert.ok(decodeURIComponent(pendingUrlAr!).includes('سكرين شوت التحويل'));
 
     const wlUrl = buildStaffWhatsAppWaitlistUrl(SAMPLE_WAITLIST[0], 'en');
     assert.ok(wlUrl?.startsWith('https://wa.me/201233445566?text='));

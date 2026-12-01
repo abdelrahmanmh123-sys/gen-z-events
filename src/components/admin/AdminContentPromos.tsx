@@ -74,7 +74,7 @@ export const AdminContentPromos: React.FC<AdminContentPromosProps> = ({
     if (cleanCode.length < 2) {
       onNotify(
         isAr
-          ? 'يجب أن يتكون كود الخصم من حرفين أو رقمين إنجليزيين على الأقل.'
+          ? 'كود الخصم لازم يكون حرفين أو رقمين إنجليزي على الأقل.'
           : 'Promo code must be at least 2 alphanumeric characters.',
       );
       return;
@@ -85,10 +85,10 @@ export const AdminContentPromos: React.FC<AdminContentPromosProps> = ({
       onNotify(
         promoType === 'percent'
           ? isAr
-            ? 'نسبة الخصم يجب أن تكون عدداً صحيحاً بين 1 و 90.'
+            ? 'نسبة الخصم لازم تكون رقم صحيح بين 1 و 90.'
             : 'Percentage discount must be a whole number between 1 and 90.'
           : isAr
-            ? 'قيمة الخصم الثابت يجب أن تكون عدداً صحيحاً بين 1 و 10,000 ج.م.'
+            ? 'قيمة الخصم الثابت لازم تكون رقم صحيح بين 1 و 10,000 ج.م.'
             : 'Flat discount must be a whole number between 1 and 10,000 EGP.',
       );
       return;
@@ -97,7 +97,7 @@ export const AdminContentPromos: React.FC<AdminContentPromosProps> = ({
     if (trimmedLabel.length === 1) {
       onNotify(
         isAr
-          ? 'وصف الخصم يجب أن يتكون من حرفين على الأقل أو يُترك فارغاً.'
+          ? 'وصف الخصم لازم يكون حرفين على الأقل أو سيبه فاضي.'
           : 'Display label must be at least 2 characters or left blank.',
       );
       return;
@@ -124,7 +124,7 @@ export const AdminContentPromos: React.FC<AdminContentPromosProps> = ({
         'promo_saved',
       );
       resetForm();
-      onNotify(isAr ? `تم حفظ كود الخصم ${cleanCode}.` : `Saved promo code ${cleanCode}.`);
+      onNotify(isAr ? `اتحفظ كود الخصم ${cleanCode}.` : `Saved promo code ${cleanCode}.`);
     } catch (err) {
       onNotify(localizeKnownMessage(formatFriendlyFirebaseError(err), lang));
     } finally {
@@ -144,7 +144,7 @@ export const AdminContentPromos: React.FC<AdminContentPromosProps> = ({
       );
       onNotify(
         isAr
-          ? `أصبح الكود ${p.code} الآن ${!p.active ? 'مفعّلاً' : 'مخفياً'}.`
+          ? `الكود ${p.code} بقى ${!p.active ? 'شغال' : 'مخفي'} دلوقتي.`
           : `${p.code} is now ${!p.active ? 'Live' : 'Hidden'}.`,
       );
     } catch (err) {
@@ -163,7 +163,7 @@ export const AdminContentPromos: React.FC<AdminContentPromosProps> = ({
       if (editingCode === code) {
         resetForm();
       }
-      onNotify(isAr ? `تم حذف كود الخصم ${code}.` : `Deleted promo code ${code}.`);
+      onNotify(isAr ? `اتمسح كود الخصم ${code}.` : `Deleted promo code ${code}.`);
     } catch (err) {
       onNotify(localizeKnownMessage(formatFriendlyFirebaseError(err), lang));
     } finally {

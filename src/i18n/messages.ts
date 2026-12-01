@@ -4,88 +4,102 @@ import { enTranslations } from './en';
 import { arTranslations } from './ar';
 
 const EN_TO_AR_MESSAGES: Record<string, string> = {
-  'Promo code is invalid or currently inactive.': 'كود الخصم غير صالح أو غير مفعل حالياً.',
-  'Please enter your full name (2–100 characters).': 'يرجى إدخال الاسم بالكامل (من ٢ إلى ١٠٠ حرف).',
-  'Please enter a valid Egyptian mobile number.': 'يرجى إدخال رقم موبايل مصري صحيح.',
-  'Enter your Egyptian mobile number.': 'يرجى إدخال رقم الموبايل المصري.',
+  'Promo code is invalid or currently inactive.': 'كود الخصم غلط أو مش شغال دلوقتي.',
+  'Please enter your full name (2–100 characters).': 'اكتب اسمك بالكامل (من 2 لـ 100 حرف).',
+  'Please enter a valid Egyptian mobile number.': 'اكتب رقم موبايل مصري صح.',
+  'Enter your Egyptian mobile number.': 'اكتب رقم موبايلك المصري.',
   'Enter a valid 11-digit Egyptian mobile number starting with 010, 011, 012, or 015.':
-    'يرجى إدخال رقم موبايل مصري مكون من ١١ رقماً يبدأ بـ 010 أو 011 أو 012 أو 015.',
+    'اكتب رقم موبايل مصري صح (11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015).',
   'Please enter your real mobile number rather than repeated digits.':
-    'يرجى إدخال رقم موبايل حقيقي بدون أرقام مكررة.',
-  'Please enter a valid email address.': 'يرجى إدخال بريد إلكتروني صحيح.',
-  'Please enter a properly formatted email address.': 'يرجى إدخال بريد إلكتروني بصيغة صحيحة.',
-  'Email address cannot contain consecutive dots.': 'لا يمكن أن يحتوي البريد الإلكتروني على نقطتين متتاليتين.',
+    'اكتب رقم موبايلك الحقيقي من غير أرقام مكررة.',
+  'Please enter a valid email address.': 'اكتب إيميل صح.',
+  'Please enter a properly formatted email address.': 'اكتب الإيميل بصيغة صح.',
+  'Email address cannot contain consecutive dots.': 'الإيميل مينفعش يكون فيه نقطتين ورا بعض.',
   'Please use a real personal email address (test or temporary email domains are not accepted).':
-    'يرجى استخدام بريد إلكتروني شخصي حقيقي (لا تُقبل نطاقات البريد المؤقتة أو التجريبية).',
+    'استخدم إيميلك الشخصي الحقيقي (الإيميلات المؤقتة أو التجريبية مش مقبولة).',
   'Please enter your InstaPay / Wallet transfer reference or sender number.':
-    'يرجى إدخال رقم مرجع التحويل أو رقم هاتف المُرسِل لإنستاباي أو المحفظة.',
+    'اكتب رقم عملية التحويل أو رقم الموبايل اللي حوّلت منه على إنستاباي أو المحفظة.',
   'That ticket quantity is not currently available for this show. Try selecting fewer passes.':
-    'هذا العدد من التذاكر غير متاح حالياً لهذا الحفل. جرّب اختيار عدد أقل.',
+    'عدد التذاكر ده مش متاح دلوقتي للحفلة دي. جرّب تختار عدد أقل.',
   'Please enter a valid email address or leave it blank.':
-    'يرجى إدخال بريد إلكتروني صحيح أو تركه فارغاً.',
+    'اكتب إيميل صح أو سيبه فاضي.',
   'Enter your real first and last name (4–60 characters).':
-    'يرجى إدخال الاسم الأول والأخير الحقيقي (من ٤ إلى ٦٠ حرفاً).',
+    'اكتب اسمك الأول والأخير الحقيقي (من 4 لـ 60 حرف).',
   'Full name can only contain letters, spaces, hyphens, or apostrophes (no numbers or symbols).':
-    'الاسم يجب أن يحتوي على حروف ومسافات فقط بدون أرقام أو رموز.',
-  'Please enter both your first and last name.': 'يرجى إدخال الاسم الأول والاسم الأخير.',
-  'Each part of your name must be at least 2 letters.': 'يجب أن يتكون كل جزء من الاسم من حرفين على الأقل.',
-  'Please enter a real name without repeated filler letters.': 'يرجى إدخال اسم حقيقي بدون تكرار عشوائي للحروف.',
-  'Please enter your real full name rather than placeholder text.': 'يرجى إدخال اسمك الحقيقي بالكامل.',
-  'Password must be at least 8 characters long.': 'كلمة المرور يجب أن لا تقل عن ٨ أحرف.',
+    'الاسم لازم يكون حروف ومسافات بس من غير أرقام أو رموز.',
+  'Please enter both your first and last name.': 'اكتب اسمك الأول والأخير.',
+  'Each part of your name must be at least 2 letters.': 'كل جزء من اسمك لازم يكون حرفين على الأقل.',
+  'Please enter a real name without repeated filler letters.': 'اكتب اسم حقيقي من غير حروف مكررة عشوائي.',
+  'Please enter your real full name rather than placeholder text.': 'اكتب اسمك الحقيقي بالكامل.',
+  'Password must be at least 8 characters long.': 'كلمة السر لازم تكون 8 حروف على الأقل.',
   'Password must include both letters and at least one number.':
-    'كلمة المرور يجب أن تحتوي على حروف ورقم واحد على الأقل.',
+    'كلمة السر لازم يكون فيها حروف ورقم واحد على الأقل.',
   'Choose a stronger password — avoid common or repeated patterns.':
-    'اختر كلمة مرور أقوى وتجنّب الكلمات الشائعة أو المتكررة.',
-  'Passwords do not match.': 'كلمتا المرور غير متطابقتين.',
+    'اختار كلمة سر أقوى — ابعد عن الكلمات السهلة أو المكررة.',
+  'Passwords do not match.': 'كلمتين السر مش زي بعض.',
   'Enter a valid city name (letters only, 2–60 characters).':
-    'يرجى إدخال اسم مدينة صحيح (حروف فقط، من ٢ إلى ٦٠ حرفاً).',
+    'اكتب اسم مدينة صح (حروف بس، من 2 لـ 60 حرف).',
   'Email/Password sign-in is not enabled yet in Firebase Console. Enable Email/Password under Authentication -> Sign-in method, or use Continue with Google.':
-    'تسجيل الدخول بالبريد وكلمة المرور غير مفعل بعد في Firebase. يرجى المتابعة عبر جوجل أو تفعيله من الإعدادات.',
+    'الدخول بالإيميل وكلمة السر لسه مش متفعّل في Firebase. كمّل بحساب جوجل أو فعّله من الإعدادات.',
   'This app domain must be added under Firebase Console -> Authentication -> Settings -> Authorized domains.':
-    'يجب إضافة نطاق الموقع ضمن النطاقات المصرح بها في إعدادات Firebase Authentication.',
+    'لازم تضيف دومين الموقع في Authorized domains جوه إعدادات Firebase Authentication.',
   'An account with this email already exists. Try signing in instead.':
-    'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل. جرّب تسجيل الدخول.',
+    'الإيميل ده متسجل قبل كده، جرّب تسجل دخول.',
   'Invalid email or password. Double-check your credentials and try again.':
-    'البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من بياناتك وحاول مرة أخرى.',
+    'الإيميل أو كلمة السر غلط، راجعهم وجرّب تاني.',
   'Password must be at least 8 characters long and include both letters and numbers.':
-    'يجب أن تكون كلمة المرور ٨ أحرف على الأقل وتشمل حروفاً وأرقاماً.',
-  'Sign-in popup was closed before completing.': 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.',
+    'كلمة السر لازم تكون 8 حروف على الأقل وفيها حروف وأرقام.',
+  'Sign-in popup was closed before completing.': 'نافذة تسجيل الدخول اتقفلت قبل ما تكمل.',
   'Your browser blocked the sign-in popup. Please allow popups for this site or sign in with Email & Password.':
-    'قام المتصفح بحظر نافذة تسجيل الدخول المنبثقة. اسمح بالنوافذ المنبثقة لهذا الموقع أو سجّل الدخول بالبريد وكلمة المرور.',
+    'المتصفح قفل نافذة تسجيل الدخول، اسمح بالنوافذ المنبثقة (Popups) للموقع أو سجّل بالإيميل وكلمة السر.',
   'Network error while connecting to authentication service. Check your internet connection and try again.':
-    'خطأ في الشبكة أثناء الاتصال بخدمة تسجيل الدخول. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
+    'في مشكلة في النت أثناء تسجيل الدخول، اتأكد من اتصالك بالنت وجرّب تاني.',
   'This account has been disabled. Please contact Gen Z Events support.':
-    'تم تعطيل هذا الحساب. يرجى التواصل مع دعم Gen Z Events.',
+    'الحساب ده اتوقف. تواصل مع دعم Gen Z Events.',
   'Too many attempts. Please wait a moment and try again.':
-    'محاولات كثيرة متتالية. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.',
+    'محاولات كتير ورا بعض. استنى شوية وجرّب تاني.',
   'Daily Firestore free-tier quota exceeded. Quota resets tomorrow.':
-    'تم الوصول للحد اليومي لقاعدة البيانات. يتم التصفير تلقائياً غداً.',
+    'الحد اليومي لقاعدة البيانات خلص، وهيرجع يشتغل تلقائي بكرة.',
   'Permission denied. Make sure your account is signed in and verified.':
-    'ليست لديك صلاحية تنفيذ هذه العملية. تأكد من تسجيل الدخول وتفعيل بريدك الإلكتروني.',
+    'معندكش صلاحية تعمل ده. اتأكد إنك مسجّل دخول وإيميلك مفعّل.',
   'This booking no longer exists or was already deleted.':
-    'هذا الحجز لم يعد موجوداً أو تم حذفه مسبقاً.',
+    'الحجز ده مبقاش موجود أو اتمسح قبل كده.',
   'Booking code already exists. Please try again.':
-    'كود الحجز موجود بالفعل. يرجى المحاولة مرة أخرى.',
+    'كود الحجز موجود قبل كده، جرّب تاني.',
   'This ticket has not been confirmed as paid yet.':
-    'لم يتم تأكيد دفع هذه التذكرة بعد.',
+    'التذكرة دي دفعها لسه متأكدش.',
   'This ticket is already fully checked in.':
-    'تم استخدام هذه التذكرة وتسجيل دخول جميع أفرادها بالفعل.',
+    'التذكرة دي دخلت بالكامل قبل كده.',
   'Unable to reach the server. Check your internet connection and try again.':
-    'تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
+    'مش قادرين نوصل للسيرفر دلوقتي. اتأكد من النت وجرّب تاني.',
   'Request timed out. Please check your connection and try again.':
-    'انتهت مهلة الطلب. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.',
+    'الطلب أخد وقت طويل وفصل. اتأكد من النت وجرّب تاني.',
   'This record was just updated on another device. Please try again.':
-    'تم تحديث هذا السجل للتو من جهاز آخر. يرجى المحاولة مرة أخرى.',
+    'الحجز ده لسه متعدّل من جهاز تاني، جرّب تاني.',
   'Spreadsheet file is too large (max 10 MB).':
-    'حجم ملف الإكسل كبير جداً (الحد الأقصى ١٠ ميجابايت).',
+    'حجم ملف الإكسل كبير أوي (الحد الأقصى 10 ميجا).',
   'Please upload an Excel (.xlsx / .xls) or CSV (.csv) spreadsheet.':
-    'يرجى رفع ملف إكسل (.xlsx / .xls) أو ملف CSV (.csv).',
+    'ارفع ملف إكسل (.xlsx / .xls) أو ملف CSV (.csv).',
   'The uploaded spreadsheet has no worksheets.':
-    'الملف المرفوع لا يحتوي على أي أوراق عمل.',
+    'ملف الإكسل اللي رفعته فاضي ومفيهوش شيتات.',
   'No data rows found in the first worksheet.':
-    'لم يتم العثور على صفوف بيانات في ورقة العمل الأولى.',
+    'ملقيناش صفوف بيانات في أول شيت.',
   'Please split spreadsheets larger than 2,000 rows into smaller batches.':
-    'يرجى تقسيم الملفات التي تزيد عن ٢٬٠٠٠ صف إلى دفعات أصغر.',
+    'قسّم الملفات اللي فيها أكتر من 2,000 صف على دفعات أصغر.',
+  // Poster image compression errors (src/utils/passExport.ts)
+  'Please select a JPG, PNG, or WebP image file.':
+    'اختار صورة بصيغة JPG أو PNG أو WebP.',
+  'Could not process image.':
+    'معرفناش نعالج الصورة دي.',
+  'Image is still too large after compression. Please pick a smaller or simpler poster image.':
+    'حجم الصورة لسه كبير بعد الضغط، اختار صورة أصغر أو أخف للبوستر.',
+  'Invalid image file.':
+    'ملف الصورة مش سليم أو بايظ.',
+  'Failed to read image file.':
+    'معرفناش نقرا ملف الصورة.',
+  // Offline Excel parser static row error (src/utils/booking/offlineParser.ts)
+  'Missing or invalid customer name (at least 2 characters).':
+    'اسم العميل ناقص أو أقل من حرفين.',
 };
 
 const VALID_TIER_IDS: readonly TierId[] = ['Silver', 'Gold', 'VIP', 'Lounge'];
@@ -104,10 +118,10 @@ function formatLocalizedTierList(tiers: readonly TierId[], lang: Language): stri
 export function formatPromoTiersSummary(tiers: readonly TierId[], lang: Language): string {
   const unique = VALID_TIER_IDS.filter((tierId) => tiers.includes(tierId));
   if (unique.length === 0 || unique.length === VALID_TIER_IDS.length) {
-    return (lang === 'ar' ? arTranslations.allTiersWord : enTranslations.allTiersWord);
+    return lang === 'ar' ? arTranslations.allTiersWord : enTranslations.allTiersWord;
   }
   if (unique.length === 1) {
-    return `${getTierCopy(unique[0], lang).name} ${(lang === 'ar' ? arTranslations.promoOnlySuffix : enTranslations.promoOnlySuffix)}`;
+    return `${getTierCopy(unique[0], lang).name} ${lang === 'ar' ? arTranslations.promoOnlySuffix : enTranslations.promoOnlySuffix}`;
   }
   return formatLocalizedTierList(unique, lang);
 }
@@ -131,17 +145,36 @@ export function localizeKnownMessage(msg: string, lang: Language): string {
       return `${appliesOnly[1]} applies only to ${localizedList} passes.`;
     }
     const tierWord = matchedTiers.length === 1 ? 'فئة' : 'فئات';
-    return `الكود ${appliesOnly[1]} ينطبق فقط على ${tierWord} ${localizedList}.`;
+    return `الكود ${appliesOnly[1]} شغال بس على ${tierWord} ${localizedList}.`;
   }
   if (lang === 'en') return msg;
   if (EN_TO_AR_MESSAGES[msg]) return EN_TO_AR_MESSAGES[msg];
   if (msg.startsWith('Quantity must be between 1 and ')) {
     const max = msg.replace('Quantity must be between 1 and ', '').replace('.', '');
-    return `يجب أن يكون عدد التذاكر بين ١ و ${max}.`;
+    return `عدد التذاكر لازم يكون بين 1 و ${max}.`;
   }
   const promoApplied = /^(.+) applied \(-(.+) EGP\)$/.exec(msg);
   if (promoApplied) {
-    return `تم تطبيق الخصم: ${promoApplied[1]} (-${promoApplied[2]} ج.م)`;
+    return `اتطبّق الخصم: ${promoApplied[1]} (-${promoApplied[2]} ج.م)`;
   }
+
+  // Offline Excel row errors (src/utils/booking/offlineParser.ts)
+  const offlineMobile = /^Missing or invalid mobile number for "(.+)" \(need at least 6 digits\)\.$/.exec(msg);
+  if (offlineMobile) {
+    return `رقم الموبايل ناقص أو غلط للعميل «${offlineMobile[1]}» (لازم 6 أرقام على الأقل).`;
+  }
+  const offlineTier = /^Unknown ticket category "([^"]*)" for "(.+)"\. Use Silver, Gold, VIP, or Lounge\.$/.exec(msg);
+  if (offlineTier) {
+    return `فئة التذكرة مش معروفة («${offlineTier[1] || 'فاضي'}») للعميل «${offlineTier[2]}». استخدم Silver أو Gold أو Fan Pit أو Lounge.`;
+  }
+  const offlineQty = /^Invalid quantity "([^"]*)" for "(.+)" \(must be an integer 1–(\d+)\)\.$/.exec(msg);
+  if (offlineQty) {
+    return `العدد غلط («${offlineQty[1]}») للعميل «${offlineQty[2]}» (لازم يكون رقم صحيح بين 1 و ${offlineQty[3]}).`;
+  }
+  const offlineAmt = /^Invalid total amount "([^"]*)" for "(.+)"\.$/.exec(msg);
+  if (offlineAmt) {
+    return `المبلغ غلط («${offlineAmt[1]}») للعميل «${offlineAmt[2]}».`;
+  }
+
   return msg;
 }

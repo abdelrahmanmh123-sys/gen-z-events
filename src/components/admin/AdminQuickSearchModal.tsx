@@ -141,7 +141,7 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
       await adminConfirmPayment(b, adminName, 'Quick Search', actor);
       onNotify(
         isAr
-          ? `تم تأكيد الدفع للكود ${b.bookingCode} وفُتح رمز الـ QR.`
+          ? `اتأكد دفع الحجز ${b.bookingCode} والـ QR اتفتح.`
           : `Payment confirmed for ${b.bookingCode}. QR unlocked.`,
       );
     } catch (err) {
@@ -160,14 +160,14 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
       if (!reverted) {
         onNotify(
           isAr
-            ? `الحجز ${b.bookingCode} بالفعل بانتظار مراجعة التحويل.`
+            ? `الحجز ${b.bookingCode} بالفعل قيد مراجعة الدفع.`
             : `Booking ${b.bookingCode} is already pending verification.`,
         );
         return;
       }
       onNotify(
         isAr
-          ? `تم التراجع عن تأكيد الدفع للكود ${b.bookingCode} وإخفاء رمز الـ QR عن العميل.`
+          ? `اتلغى تأكيد الدفع للحجز ${b.bookingCode} واتقفل الـ QR عند العميل.`
           : `Payment undone for ${b.bookingCode}. Fan QR is now hidden.`,
       );
     } catch (err) {
@@ -187,7 +187,7 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
       const suffix = res.quantity > 1 ? ` ${formatCheckInProgress(res.checkedInCount, res.quantity)}` : '';
       onNotify(
         isAr
-          ? `تم تسجيل دخول ${b.bookingCode}${suffix}.`
+          ? `اتسجل دخول ${b.bookingCode}${suffix}.`
           : `Checked in ${b.bookingCode}${suffix}.`,
       );
     } catch (err) {
@@ -195,7 +195,7 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
       if (rawMsg.startsWith('ALREADY_CHECKED_IN|')) {
         onNotify(
           isAr
-            ? `التذكرة ${b.bookingCode} تم استخدامها بالكامل بالفعل.`
+            ? `التذكرة ${b.bookingCode} دخلت بالكامل قبل كده.`
             : `Ticket ${b.bookingCode} is already fully checked in.`,
         );
       } else {
@@ -475,7 +475,7 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
                             <button
                               type="button"
                               onClick={() =>
-                                handleCopy(b.bookingCode, 'Copied code', 'تم نسخ الكود')
+                                handleCopy(b.bookingCode, 'Copied code', 'اتنسخ الكود')
                               }
                               className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/12 bg-white/[0.04] hover:bg-white/[0.1] text-[11px] text-slate-200"
                             >
@@ -587,7 +587,7 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
-                            onClick={() => handleCopy(p.code, 'Copied promo', 'تم نسخ كود الخصم')}
+                            onClick={() => handleCopy(p.code, 'Copied promo', 'اتنسخ كود الخصم')}
                             className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/12 bg-white/[0.04] hover:bg-white/[0.1] text-[11px] text-slate-200"
                           >
                             <Copy className="w-3 h-3" />
@@ -635,7 +635,7 @@ export const AdminQuickSearchModal: React.FC<AdminQuickSearchModalProps> = ({
                             <button
                               type="button"
                               onClick={() =>
-                                handleCopy(w.mobile, 'Copied mobile', 'تم نسخ رقم الموبايل')
+                                handleCopy(w.mobile, 'Copied mobile', 'اتنسخ رقم الموبايل')
                               }
                               className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/12 bg-white/[0.04] hover:bg-white/[0.1] text-[11px] text-slate-200"
                             >

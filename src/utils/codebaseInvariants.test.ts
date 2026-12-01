@@ -69,6 +69,27 @@ describe('Codebase Structural, RBAC, RTL, Z-Index & i18n Invariants', () => {
     }
   });
 
+  it('forbids font-mono-num paired with wide tracking without rtl:tracking-normal on Arabic-capable elements', () => {
+    const monoTrackingWithoutRtlReset =
+      /(?:font-mono-num[^"'`]*tracking-(?:wider|widest|\[0\.)|tracking-(?:wider|widest|\[0\.)[^"'`]*font-mono-num)/;
+    for (const file of tsxFiles) {
+      const rel = path.relative(REPO_ROOT, file).replace(/\\/g, '/');
+      // TicketVisualCard is locked to dir="ltr" over fixed English/code artwork geometry
+      if (rel === 'src/components/TicketVisualCard.tsx') continue;
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      for (let idx = 0; idx < lines.length; idx++) {
+        const line = lines[idx];
+        if (/^\s*\/\//.test(line)) continue;
+        if (monoTrackingWithoutRtlReset.test(line)) {
+          assert.ok(
+            line.includes('rtl:tracking-normal'),
+            `font-mono-num + wide tracking without rtl:tracking-normal in ${rel}:${idx + 1} disconnects cursive Arabic script:\n  ${line.trim()}`,
+          );
+        }
+      }
+    }
+  });
+
   it('enforces strict z-index layering hierarchy so toasts always render above modals and Quick Search', () => {
     const appSrc = fs.readFileSync(path.join(SRC_ROOT, 'App.tsx'), 'utf8');
     const quickSearchSrc = fs.readFileSync(

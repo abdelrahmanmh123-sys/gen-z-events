@@ -11,7 +11,7 @@ import type { Booking } from '../../types';
 import { formatCheckInProgress, getBookingCheckedInCount } from '../../utils/bookingLogic';
 import type { GateScanVerdict } from '../../utils/gateScanLogic';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { getTierCopy } from '../../i18n/translations';
+import { formatArabicCount, getTierCopy } from '../../i18n/translations';
 
 interface AdminCheckinVerdictCardProps {
   scanResult: GateScanVerdict;
@@ -77,7 +77,7 @@ export const AdminCheckinVerdictCard: React.FC<AdminCheckinVerdictCardProps> = (
           </div>
           <div className="space-y-1">
             <span
-              className={`inline-block text-[11px] font-mono-num font-extrabold uppercase tracking-wider rtl:tracking-normal px-2.5 py-0.5 rounded ${
+              className={`inline-block text-[11px] font-extrabold uppercase tracking-wider rtl:tracking-normal px-2.5 py-0.5 rounded ${
                 scanResult.tone === 'success'
                   ? 'bg-emerald-500 text-[#04140D]'
                   : scanResult.tone === 'warn'
@@ -124,7 +124,14 @@ export const AdminCheckinVerdictCard: React.FC<AdminCheckinVerdictCardProps> = (
                   </span>
                   <span className="text-xs font-medium text-white/90">
                     {remainingQty > 0
-                      ? `${remainingQty} ${t.entriesRemainingWord}`
+                      ? lang === 'ar'
+                        ? `فاضل ${formatArabicCount(remainingQty, {
+                            one: 'تذكرة واحدة',
+                            singular: 'تذكرة',
+                            dual: 'تذكرتين',
+                            plural: 'تذاكر',
+                          })}`
+                        : `${remainingQty} ${t.entriesRemainingWord}`
                       : t.allEntriesAdmitted}
                   </span>
                 </div>

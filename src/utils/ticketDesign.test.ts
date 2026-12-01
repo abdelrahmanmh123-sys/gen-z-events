@@ -112,16 +112,17 @@ test('buildTicketReceiptWhatsAppUrl directs straight to +201016131000 with recei
 
   const arUrl = buildTicketReceiptWhatsAppUrl(pendingBooking, {
     lang: 'ar',
-    tierLabel: 'جولد',
-    paymentMethodLabel: 'إنستا باي',
+    tierLabel: 'جولد (Gold)',
+    paymentMethodLabel: 'إنستاباي (InstaPay)',
     totalFormatted: '1,200 ج.م',
-    statusText: 'بانتظار مراجعة التحويل',
+    statusText: 'جاري مراجعة الدفع',
   });
   assert.ok(arUrl.startsWith('https://wa.me/201016131000?text='));
   const arBody = decodeURIComponent(arUrl.split('?text=')[1]);
   assert.ok(arBody.includes('GZ-RCP888'));
   assert.ok(arBody.includes('IPN-998877'));
-  assert.ok(arBody.includes('مرفق إيصال الدفع'));
+  assert.ok(arBody.includes('تذكرتين جولد (Gold)'));
+  assert.ok(arBody.includes('صورة إيصال التحويل'));
 
   const paidUrl = buildTicketReceiptWhatsAppUrl(
     { ...pendingBooking, paymentStatus: 'Paid' as const },

@@ -364,7 +364,7 @@ export const TicketsModal: React.FC<TicketsModalProps> = ({
                         const progress = totalQty > 1 ? ` ${formatCheckInProgress(scannedCount, totalQty)}` : '';
                         return (
                           <span
-                            className={`text-[11px] font-mono-num font-bold uppercase tracking-wider px-2.5 py-1 rounded border shrink-0 ${
+                            className={`text-[11px] font-bold uppercase tracking-wider rtl:tracking-normal px-2.5 py-1 rounded border shrink-0 ${
                               isFullyEntered
                                 ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10'
                                 : isPartiallyEntered
@@ -558,7 +558,7 @@ export const TicketsModal: React.FC<TicketsModalProps> = ({
                     {entryTerms.title}
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono-num font-semibold uppercase tracking-[0.18em] text-amber-300/85">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] rtl:tracking-normal text-amber-300/85">
                   {entryTerms.subtitle}
                 </span>
               </div>

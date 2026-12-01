@@ -43,7 +43,7 @@ export const AdminTeam: React.FC<AdminTeamProps> = ({
         emailCheck.error
           ? localizeKnownMessage(emailCheck.error, lang)
           : isAr
-            ? 'أدخل اسماً صحيحاً للعضو (٢–١٠٠ حرف) وبريداً إلكترونياً مفعّلاً.'
+            ? 'اكتب اسم صح للعضو (من 2 لـ 100 حرف) وإيميل مفعّل.'
             : 'Enter a valid staff name (2–100 chars) and verified email address.',
       );
       return;
@@ -58,7 +58,7 @@ export const AdminTeam: React.FC<AdminTeamProps> = ({
       setEmail('');
       onNotify(
         isAr
-          ? `تم تفويض ${emailCheck.normalized} بصلاحية ${getAdminRoleLabel(role, lang)}.`
+          ? `اتضاف ${emailCheck.normalized} للفريق بصلاحية ${getAdminRoleLabel(role, lang)}.`
           : `Authorized ${emailCheck.normalized} as ${role}.`,
       );
     } catch (err) {
@@ -73,7 +73,7 @@ export const AdminTeam: React.FC<AdminTeamProps> = ({
     if (member.email.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
       onNotify(
         isAr
-          ? 'لا يمكن إزالة حساب المنظم الرئيسي.'
+          ? 'مينفعش تشيل حساب المنظم الرئيسي.'
           : 'Primary organizer account cannot be removed.',
       );
       return;
@@ -81,7 +81,7 @@ export const AdminTeam: React.FC<AdminTeamProps> = ({
     if (member.email.toLowerCase() === currentAdminEmail.trim().toLowerCase()) {
       onNotify(
         isAr
-          ? 'لا يمكنك إزالة حسابك النشط حالياً.'
+          ? 'مينفعش تشيل حسابك اللي فاتح بيه دلوقتي.'
           : 'You cannot revoke your own currently active admin account.',
       );
       return;
@@ -96,7 +96,7 @@ export const AdminTeam: React.FC<AdminTeamProps> = ({
       setConfirmRemoveId(null);
       onNotify(
         isAr
-          ? `تم إلغاء صلاحية الفريق لحساب ${member.email}.`
+          ? `اتشالت صلاحية الفريق من حساب ${member.email}.`
           : `Revoked staff access for ${member.email}.`,
       );
     } catch (err) {
